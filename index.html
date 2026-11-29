@@ -1,438 +1,198 @@
-<!DOCTYPE html>
-<html lang="zh-Hans">
- <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width,initial-scale=1" name="viewport"/>
-  <meta content="饥荒维基维护的具体改动与游戏实测结果" name="description"/>
-  <link href="images/fence_gate_hallowed_icon.png" rel="icon" type="image/png"/>
-  <title>
-   改动清单 · 饥荒维基维护
-  </title>
-  <style>
-   :root {
-    color-scheme:light;
-    --ink:#202b24;
-    --muted:#505c52;
-    --line:#d8d9cd;
-    --green:#28523b;
-    --rust:#87432d}
-* {
-    box-sizing:border-box}
-html {
-    scroll-padding-top:1rem}
-body {
-    margin:0;
-    background:#f8f7f1;
-    color:var(--ink);
-    font:16px/1.65 "Source Sans 3","PingFang SC","Microsoft YaHei",sans-serif}
-a {
-    color:var(--green);
-    text-underline-offset:.25em}
-a:focus-visible {
-    outline:3px solid #ba722a;
-    outline-offset:4px}
-header {
-    border-top:5px solid var(--green);
-    border-bottom:1px solid var(--line)}
-.wrap {
-    max-width:900px;
-    margin:auto;
-    padding:0 clamp(18px,5vw,50px)}
-.top {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    min-height:56px}
-.brand {
-    font-weight:750;
-    letter-spacing:.08em}
-nav,.links {
-    display:flex;
-    gap:1.1rem;
-    flex-wrap:wrap;
-    font-size:.9rem}
-.hero {
-    padding:clamp(30px,6vw,58px) 0 24px}
-.hero h1 {
-    margin:0;
-    font:750 clamp(2rem,5vw,3.25rem)/1.23 "Noto Serif SC","Songti SC",SimSun,serif}
-.hero time {
-    display:block;
-    margin-top:10px}
-.chapter {
-    display:flex;
-    align-items:baseline;
-    justify-content:space-between;
-    border-bottom:2px solid var(--ink);
-    padding:.4rem 0}
-.chapter h2 {
-    margin:0;
-    font-size:1.12rem;
-    letter-spacing:.07em}
-.chapter span,time {
-    font-size:.85rem;
-    color:var(--muted)}
-article {
-    padding:23px 0;
-    border-bottom:1px solid var(--line)}
-.meta {
-    display:flex;
-    align-items:center;
-    gap:.65rem;
-    color:var(--muted);
-    font-size:.85rem}
-.state {
-    border-radius:4px;
-    border:1px solid #90a490;
-    padding:0 .45rem;
-    color:var(--green);
-    background:#eaf1e6;
-    font-weight:650}
-.wait {
-    border-color:#c3a47e;
-    color:#724c24;
-    background:#f6ebd9}
-h3 {
-    margin:7px 0 12px;
-    font-size:clamp(1.1rem,2.9vw,1.48rem);
-    line-height:1.45}
-dl {
-    margin:0;
-    display:grid;
-    grid-template-columns:2.8rem 1fr;
-    gap:.4rem .65rem}
-dt {
-    font-weight:650;
-    color:var(--rust)}
-dt.new {
-    color:var(--green)}
-dd,figure {
-    margin:0}
-.links,.gallery {
-    margin-top:12px}
-.gallery {
-    display:flex;
-    gap:clamp(8px,2vw,20px)}
-figure {
-    text-align:center}
-figure img {
-    display:block;
-    width:58px;
-    height:58px;
-    object-fit:contain;
-    background:#ebe9de;
-    border-radius:7px}
-figcaption {
-    font-size:.75rem;
-    color:var(--muted)}
-#tests {
-    padding-top:26px}
-footer {
-    margin-top:32px;
-    padding:17px 0 40px;
-    border-top:1px solid var(--line);
-    color:var(--muted);
-    font-size:.85rem}
-@media(max-width:480px) {
-    article {
-    padding:18px 0}
-dl {
-    grid-template-columns:2.35rem 1fr;
-    gap:.4rem}
-figure img {
-    width:48px;
-    height:48px}
-}
-  </style>
- </head>
- <body>
-  <header>
-   <div class="wrap top">
-    <span class="brand">
-     饥荒维基维护
-    </span>
-    <nav aria-label="本页导航">
-     <a href="#changes">
-      页面改动
-     </a>
-     <a href="#tests">
-      游戏实测
-     </a>
-    </nav>
-   </div>
-  </header>
-  <main class="wrap">
-   <div class="hero">
-    <h1>
-     改动清单
-    </h1>
-    <time datetime="2026-11-28">
-     2026 年 11 月 28 日
-    </time>
-   </div>
-   <section aria-labelledby="listing" id="changes">
-    <div class="chapter">
-     <h2 id="listing">
-      页面改动
-     </h2>
-     <span>
-      5 组
-     </span>
-    </div>
-    <article id="skins">
-     <div class="meta">
-      <span class="state">
-       已上线
-      </span>
-      <span>
-       万圣夜皮肤
-      </span>
-     </div>
-     <h3>
-      补齐南瓜地和闹鬼陋屋的展示图
-     </h3>
-     <dl>
-      <dt>
-       原来
-      </dt>
-      <dd>
-       部分栅栏、大门、围墙和猪屋皮肤有名字，点开却没有图标。
-      </dd>
-      <dt class="new">
-       现在
-      </dt>
-      <dd>
-       7 个文件已补齐。栅栏、大门、围墙的附加物品各用对应的皮肤图，实际共 4 张图。
-      </dd>
-     </dl>
-     <div class="gallery">
-      <figure>
-       <img alt="" height="58" src="images/fence_hallowed_icon.png" width="58"/>
-       <figcaption>
-        栅栏
-       </figcaption>
-      </figure>
-      <figure>
-       <img alt="" height="58" src="images/fence_gate_hallowed_icon.png" width="58"/>
-       <figcaption>
-        大门
-       </figcaption>
-      </figure>
-      <figure>
-       <img alt="" height="58" src="images/wall_hay_hallowed_icon.png" width="58"/>
-       <figcaption>
-        围墙
-       </figcaption>
-      </figure>
-      <figure>
-       <img alt="" height="58" src="images/pighouse_hallowed_icon.png" width="58"/>
-       <figcaption>
-        猪屋
-       </figcaption>
-      </figure>
-     </div>
-     <div class="links">
-      <a href="https://dontstarve.huijiwiki.com/index.php?curid=78159">
-       查看栅栏图标
-      </a>
-     </div>
-    </article>
-    <article id="ornaments">
-     <div class="meta">
-      <span class="state">
-       已上线
-      </span>
-      <span>
-       万圣节装饰品
-      </span>
-     </div>
-     <h3>
-      同时补对物品栏图和落地图
-     </h3>
-     <dl>
-      <dt>
-       原来
-      </dt>
-      <dd>
-       科学怪猪、鱼人木乃伊和吸血兔装饰的落地图改名后，部分页面失去了物品栏图标。
-      </dd>
-      <dt class="new">
-       现在
-      </dt>
-      <dd>
-       为三种饰品补上独立的物品栏图，保留原有落地图。装饰品总览和对应的三个生物页面均已读回。
-      </dd>
-     </dl>
-     <div class="links">
-      <a href="https://dontstarve.huijiwiki.com/index.php?oldid=222519">
-       科学怪猪图标
-      </a>
-      <a href="https://dontstarve.huijiwiki.com/index.php?oldid=222520">
-       鱼人木乃伊图标
-      </a>
-      <a href="https://dontstarve.huijiwiki.com/index.php?oldid=222521">
-       吸血兔图标
-      </a>
-     </div>
-    </article>
-    <article id="wall">
-     <div class="meta">
-      <span class="state">
-       已上线
-      </span>
-      <span>
-       墙/单机版
-      </span>
-     </div>
-     <h3>
-      让古代墙壁的修复材料正常显示
-     </h3>
-     <dl>
-      <dt>
-       原来
-      </dt>
-      <dd>
-       受损和修复后的墙壁都引用了墙的物品形态，信息框无法识别它，显示错误。
-      </dd>
-      <dt class="new">
-       现在
-      </dt>
-      <dd>
-       古代墙壁的物品形态现在能显示名称和图片，两种墙的修复数据保留。
-      </dd>
-     </dl>
-     <div class="links">
-      <a href="https://dontstarve.huijiwiki.com/index.php?diff=222524">
-       查看映射差异
-      </a>
-      <a href="https://dontstarve.huijiwiki.com/wiki/墙/单机版">
-       查看墙
-      </a>
-     </div>
-    </article>
-    <article id="salvage">
-     <div class="meta">
-      <span class="state">
-       已上线
-      </span>
-      <span>
-       蝙蝠帽 · 嶙峋甲壳
-      </span>
-     </div>
-     <h3>
-      在信息框补上两件装备的拆解配方
-     </h3>
-     <dl>
-      <dt>
-       原来
-      </dt>
-      <dd>
-       两页都标了“需要补充拆解配方”，信息框没有列出材料。
-      </dd>
-      <dt class="new">
-       现在
-      </dt>
-      <dd>
-       蝙蝠帽登记洞穴蝙蝠翅膀 ×2、犬牙 ×4、怪物肉 ×1。嶙峋甲壳登记石头 ×8、燧石 ×4。两页信息框已显示对应材料。
-      </dd>
-     </dl>
-     <div class="links">
-      <a href="https://dontstarve.huijiwiki.com/index.php?diff=222525">
-       蝙蝠帽差异
-      </a>
-      <a href="https://dontstarve.huijiwiki.com/index.php?diff=222526">
-       嶙峋甲壳差异
-      </a>
-      <a href="https://dontstarve.huijiwiki.com/index.php?diff=222523">
-       配方数据
-      </a>
-     </div>
-    </article>
-    <article id="categories">
-     <div class="meta">
-      <span class="state wait">
-       待修正
-      </span>
-      <span>
-       燃料 · 猫玩具
-      </span>
-     </div>
-     <h3>
-      在分类列表中补回三件装饰品
-     </h3>
-     <dl>
-      <dt>
-       原来
-      </dt>
-      <dd>
-       万圣节装饰品页登记了 10 项。两张分类表的查询只返回 7 项，正好少了这三件。
-      </dd>
-      <dt class="new">
-       拟改
-      </dt>
-      <dd>
-       让两张分类表也能列出科学怪猪、鱼人木乃伊和吸血兔装饰，再核对各自图标。
-      </dd>
-     </dl>
-     <div class="links">
-      <a href="https://dontstarve.huijiwiki.com/wiki/燃料">
-       查看燃料
-      </a>
-      <a href="https://dontstarve.huijiwiki.com/wiki/猫玩具">
-       查看猫玩具
-      </a>
-     </div>
-    </article>
-   </section>
-   <section aria-labelledby="test-title" id="tests">
-    <div class="chapter">
-     <h2 id="test-title">
-      游戏实测
-     </h2>
-     <span>
-      联机版 763928
-     </span>
-    </div>
-    <p>
-     <strong>
-      本轮范围
-     </strong>
-     用联机版 763928 建立独立世界，测试 47 种实体，核查了 12 页的 14 个候选字段。结合旧修订与对应源码，30 项历史记录核清了 20 项。另 10 项还缺熔炉活动服务器脚本。
-    </p>
-    <p>
-     <strong>
-      远古灯柱
-     </strong>
-     远古钥匙插入大门后，灯柱开启，取出后熄灭。光源参数为 8 个单位；在暗室中，24 单位处仍能测到微光，28 单位处测为零。
-     <a href="https://dontstarve.huijiwiki.com/wiki/远古灯柱">
-      查看页面
-     </a>
-    </p>
-    <p>
-     <strong>
-      烧焦的常青树
-     </strong>
-     现有数据框显示需要砍 10 次。16 个样本在刚生成时分别记录到 5、10 或 15 次，初始化完成后全部为 1 次。正文的“一次”准确，待修正的是信息框。
-     <a href="https://dontstarve.huijiwiki.com/wiki/常青树">
-      查看页面
-     </a>
-    </p>
-    <p>
-     <strong>
-      黑暗
-     </strong>
-     完全黑暗、无夜视时，单独测得光照造成的变化为普通理智每分钟 −50、启蒙每分钟 −10。当前条目把后一项写为 −25。
-     <a href="https://dontstarve.huijiwiki.com/wiki/黑暗">
-      查看页面
-     </a>
-    </p>
-   </section>
-   <footer>
-    游戏素材来自 Klei Entertainment。
-    <a href="https://dontstarve.huijiwiki.com/">
-     饥荒维基
-    </a>
-   </footer>
-  </main>
- </body>
-</html>
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>饥荒维基 · 审阅目录与改动</title>
+<style>
+:root{color-scheme:light;--paper:#fcfbf6;--ink:#262c28;--muted:#515e56;--line:#d6d9ce;--accent:#29563e}*{box-sizing:border-box}html{scroll-padding-top:12px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Source Sans 3","Microsoft YaHei",system-ui,sans-serif}main,header,nav{max-width:880px;margin:auto;padding:0 22px}header{padding-top:33px}h1,h2{font-family:"Source Han Serif SC","Songti SC",serif;line-height:1.25}h1{font-size:clamp(1.8rem,5vw,2.8rem);margin:0 0 12px}header p,.count,small{color:var(--muted)}nav{display:flex;gap:22px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-top:7px;padding-bottom:12px}a{color:var(--accent);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}h2{font-size:1.55rem;margin:30px 0 12px}h3{font-size:1.06rem;margin:23px 0 4px}.directory{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 16px}.directory a{padding:9px 0;border-bottom:1px solid var(--line);text-decoration:none;display:flex;align-items:baseline;gap:.65rem}.directory a:hover strong{text-decoration:underline}.directory span{font-size:.87rem;color:var(--muted)}details{border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:11px 0;line-height:1.5;overflow-wrap:anywhere}summary::marker{color:var(--accent)}summary small{font-variant-numeric:tabular-nums;margin-right:.45rem}.inside{padding:0 0 13px .85rem;border-left:2px solid var(--line);margin:0 0 12px 3px}.inside p{margin:6px 0}.label{font-size:.82rem;font-weight:650;color:var(--muted)}.diff{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0 10px;font:inherit}.omitted{color:#657268}del{background:#fbe2e2;color:#752231;text-decoration:line-through}ins{background:#dcf1de;color:#194c31;text-decoration:none;border-bottom:1px solid #678b70}.bar{display:flex;gap:9px;align-items:center;margin:14px 0;flex-wrap:wrap}select{font:inherit;padding:6px 8px;background:white;border:1px solid #99a597;border-radius:4px;color:var(--ink)}[hidden]{display:none!important}footer{margin:32px 0}a:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(max-width:480px){header,nav,main{padding-left:15px;padding-right:15px}.directory{grid-template-columns:1fr}header{padding-top:22px}.inside{padding-left:.55rem}} 
+</style><header><h1>饥荒维基审阅</h1><p>活动审阅 5–24 册 · 2026 年 11 月 29 日复核</p></header><nav aria-label="页内导航"><a href="#changes">本次改动</a><a href="#directory">分册目录</a></nav><main><section id="changes"><h2>本次改动</h2><p class="count">复核原有 1,693 条建议，修订 85 条，撤回 1 条，另收入 5 项增补。点开可看改前、改后和原因。</p><div class="bar" id="filter" hidden><label for="book">查看分册</label><select id="book"><option value="">全部分册</option><option value="5">审阅 5</option><option value="6">审阅 6</option><option value="7">审阅 7</option><option value="8">审阅 8</option><option value="9">审阅 9</option><option value="10">审阅 10</option><option value="11">审阅 11</option><option value="12">审阅 12</option><option value="13">审阅 13</option><option value="14">审阅 14</option><option value="15">审阅 15</option><option value="16">审阅 16</option><option value="17">审阅 17</option><option value="18">审阅 18</option><option value="19">审阅 19</option><option value="20">审阅 20</option><option value="21">审阅 21</option><option value="22">审阅 22</option><option value="23">审阅 23</option><option value="24">审阅 24</option></select></div><section data-book="5"><h3>审阅 5 · 仆从、海洋与资源</h3><details id="change-115"><summary><small>115</small>暗影傀儡</summary><div class="inside"><div class="label">上版建议</div><div class="diff">暗影仆从拥有 1 格[[物品栏]]<del>，当</del>召唤者还能收下至少 1 个目标物品时，<del>暗影</del>仆从会拾取<del>物品，并优先将</del>同种物品堆<del>叠至上限，</del>或<del>在范围内</del>没有<del>能拾取的</del>同种<del>资源后</del>再递给召唤者。<del>交付时会先给出</del>召唤者<del>能</del>收下的<del>数量，未能交付的物品则</del>会<del>丢</del>在地上。</div><div class="label">复核后</div><div class="diff">暗影仆从拥有 1 格[[物品栏]]<ins>。</ins>召唤者还能收下至少 1 个目标物品时，<ins>仆从才会拾取。</ins>仆从会<ins>继续</ins>拾取同种物品<ins>，直到</ins>堆<ins>满</ins>或<ins>附近</ins>没有同种<ins>物品可捡，</ins>再<ins>将物品</ins>递给召唤者。召唤者收<ins>不</ins>下的<ins>部分</ins>会<ins>掉</ins>在地上。</div><p>按拾取、堆叠和交付的先后说明，澄清可以部分交付。</p><a href="https://docs.google.com/document/d/1Lr3GhhgtKSTnNc2I6CJGCF8bpnqSehhHm1dH5zvXlj4/edit#heading=h.tvjbf5lsdv7k">在审阅 5 中查看</a></div></details><details id="change-748"><summary><small>748</small>火鸡之年</summary><div class="inside"><div class="label">上版建议</div><div class="diff">*采集[[浆果丛]]生成[[火鸡]]的基础概率为 30%<del>，并受</del>采集者的[[幸运值]]<del>影响</del>。</div><div class="label">复核后</div><div class="diff">*采集[[浆果丛]]生成[[火鸡]]的基础概率为 <ins>{{幸运影响|</ins>30%<ins>}}。</ins>采集者的<ins>正</ins>[[幸运值]]<ins>可以提高这一概率</ins>。</div><p>活动分支只在幸运值为正时提高基础概率，零或负值沿用 30%。沿用站点幸运影响标识。</p><a href="https://docs.google.com/document/d/1Lr3GhhgtKSTnNc2I6CJGCF8bpnqSehhHm1dH5zvXlj4/edit#heading=h.2etps4gu6qs5">在审阅 5 中查看</a></div></details></section><section data-book="6"><h3>审阅 6 · 航海与海盗</h3><details id="change-588"><summary><small>588</small>X</summary><div class="inside"><div class="label">上版建议</div><div class="diff">X 有 30 <del>个物品栏</del>。空间不足时，新增物品会覆盖已有物品，但仅剩一份的[[月亮码头海盗旗]]蓝图和[[波莉·罗杰的帽子]]蓝图不会被覆盖。玩家应及时取回被盗物品，避免它们被覆盖。</div><div class="label">复核后</div><div class="diff">X 有 30 <ins>格储存空间</ins>。空间不足时，新增物品会覆盖已有物品，但仅剩一份的[[月亮码头海盗旗]]蓝图和[[波莉·罗杰的帽子]]蓝图不会被覆盖。玩家应及时取回被盗物品，避免它们被覆盖。</div><p>同一藏匿处有 30 个栏位，原表述容易被读成有 30 个独立的物品栏。</p><a href="https://docs.google.com/document/d/1gYto-jqW9um5s8ak5sHdJEGr8Qa8SsKoZrEYRHq79Q8/edit#heading=h.y6et0jnehikg">在审阅 6 中查看</a></div></details><details id="change-861"><summary><small>861</small>海盗袭击</summary><div class="inside"><div class="label">上版建议</div><div class="diff">开始抢夺时，火药猴会跳上靠近的目标船，放下[[锚]]、拆毁张开帆的[[桅杆]]、收起[[飞翼风帆]]，并从地面、箱子和生物身上抢夺<del>{{Tooltip|可抢夺的</del>物品<del>|</del>详见[[火药猴]]。<del>}}。</del></div><div class="label">复核后</div><div class="diff">开始抢夺时，火药猴会跳上靠近的目标船，放下[[锚]]、拆毁张开帆的[[桅杆]]、收起[[飞翼风帆]]，并从地面、箱子和生物身上抢夺物品<ins>，</ins>详见[[火药猴]]。</div><p>唯一的说明是跳页链接，直接展示可让手机读者一次点开。</p><a href="https://docs.google.com/document/d/1gYto-jqW9um5s8ak5sHdJEGr8Qa8SsKoZrEYRHq79Q8/edit#heading=h.h94pku8qmiv5">在审阅 6 中查看</a></div></details></section><section data-book="7"><h3>审阅 7 · 光照、天气与地震</h3><details id="change-补1"><summary><small>补1</small>黑暗 · 正文建议</summary><div class="inside"><div class="label">当前</div><div class="diff">当玩家<del>角色</del>完全处于黑暗中且没有夜视能力时会<del>遭到</del> <del>-</del>50{{理智值}}<del>/分钟（</del>{{启蒙值}}环境下<del>为</del> <del>-25</del>{{启蒙值}}<del>/分钟）的理智值减益</del>。</div><div class="label">审阅建议</div><div class="diff">当玩家完全处于黑暗中且没有夜视能力时<ins>，黑暗</ins>会<ins>使玩家每分钟损失</ins> 50<ins> 点</ins>{{理智值}}<ins>；在</ins>{{启蒙值}}环境下<ins>，每分钟损失</ins> <ins>10 点</ins>{{启蒙值}}。</div><p>两种模式各测三次，比较同一角色开关黑暗惩罚时的差值，单独算出黑暗造成的消耗。</p><a href="https://docs.google.com/document/d/1E0zSgUkstntos6pZqyxIOa8UxYDReorSnimLvRYmpF4/edit#heading=h.dpr8phv5tysp">在审阅 7 中查看</a></div></details><details id="change-677"><summary><small>677</small>黑暗/单机版</summary><div class="inside"><div class="label">上版建议</div><div class="diff">当玩家角色身处{{单机版|光源|光照<del>}}</del>不足的区域并且没有夜视能力时&lt;!-- enterdark事件，或者LightWatcher:IsInLight()，但都 […] 机夜视通过 Clock 的环境光过渡生效；Grue 不直接监听 nightvision，不应写成开启夜视瞬间停止。--&gt;</div><div class="label">复核后</div><div class="diff">当玩家角色身处<ins>[[</ins>{{单机版|光源|<ins>1}}|</ins>光照<ins>]]</ins>不足的区域并且没有夜视能力时&lt;!-- enterdark事件，或者LightWatcher:IsInLight()，但都 […] 机夜视通过 Clock 的环境光过渡生效；Grue 不直接监听 nightvision，不应写成开启夜视瞬间停止。--&gt;</div><p>正式模板的非空第二参数返回目标标题。当前旧写法展开成没有链接的“光源/单机版”，新写法保留“光照”并链接单机条目。</p><a href="https://docs.google.com/document/d/1E0zSgUkstntos6pZqyxIOa8UxYDReorSnimLvRYmpF4/edit#heading=h.bzbgx3ix7bf8">在审阅 7 中查看</a></div></details><details id="change-1628"><summary><small>1628</small>地震</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* 地震掉落物在首次接近地面时伤害周围目标，<del>应先避开落点，再拾取已经落定的物品。{{Tooltip|同一块普通掉落物不会因</del>后续弹跳<del>反复结算地震</del>伤害<del>|首次落地检测完成后，该物体的地震伤害检测便会停止。}}</del>。&lt;!--原观察：地震掉落物在弹跳动画过程中仍会对玩家造成伤害，尽量等待物品变为可拾取状态再靠近拾起。当前机制：首次高度不高于0.2时结算，随后取消检测任务；仅凭弹跳外观不能判断首次结算是否已经完成。--&gt;</div><div class="label">复核后</div><div class="diff">* 地震掉落物在首次接近地面时伤害周围目标，后续弹跳<ins>不会再次造成</ins>伤害。&lt;!--原观察：地震掉落物在弹跳动画过程中仍会对玩家造成伤害，尽量等待物品变为可拾取状态再靠近拾起。当前机制：首次高度不高于0.2时结算，随后取消检测任务；仅凭弹跳外观不能判断首次结算是否已经完成。--&gt;</div><p>首次接近地面时造成伤害，后续弹跳不会重复结算。去掉与此重复的实现说明和容易被误解为需等弹跳结束的建议，保留原观察注释。</p><a href="https://docs.google.com/document/d/1E0zSgUkstntos6pZqyxIOa8UxYDReorSnimLvRYmpF4/edit#heading=h.485jktkxk1ai">在审阅 7 中查看</a></div></details><details id="change-1629"><summary><small>1629</small>地震/单机版</summary><div class="inside"><div class="label">上版建议</div><div class="diff">对<del>半径</del> 2 <del>范围</del>内造成 20 点基础伤害。</div><div class="label">复核后</div><div class="diff">对<ins>落点周围</ins> 2 <ins>{{解释|距离单位}}</ins>内<ins>的目标</ins>造成 20 点基础伤害。</div><p>半径需要中心、单位和受伤对象，实际入口以落物位置为中心。</p><a href="https://docs.google.com/document/d/1E0zSgUkstntos6pZqyxIOa8UxYDReorSnimLvRYmpF4/edit#heading=h.y66k3doq1hzd">在审阅 7 中查看</a></div></details><details id="change-1654"><summary><small>1654</small>地震</summary><div class="inside"><div class="label">上版建议</div><div class="diff">[[支柱]]或[[绝望石支柱]]仍能支撑洞顶时，其周围 40 单位内不会生成地震掉落物。<del>{{Tooltip|保护在生成掉落物前生效|选择落点时就会检查支柱的保护范围；落点受保护时会跳过这次生成，并非先生成再删除。</del>支柱瓦砾和未建成的脚手架<del>不具备此效果</del>。<del>}}。</del></div><div class="label">复核后</div><div class="diff">[[支柱]]或[[绝望石支柱]]仍能支撑洞顶时，其周围 40 单位内不会生成地震掉落物。支柱瓦砾和未建成的脚手架<ins>无法提供保护</ins>。</div><p>区分有无保护的支柱形态即可，选点、先生成再删除是源码内部步骤。</p><a href="https://docs.google.com/document/d/1E0zSgUkstntos6pZqyxIOa8UxYDReorSnimLvRYmpF4/edit#heading=h.485jktkxk1ai">在审阅 7 中查看</a></div></details><details id="change-1715"><summary><small>1715</small>流星雨</summary><div class="inside"><div class="label">上版建议</div><div class="diff">部署状态下的[[海星陷阱]]会被陨石挖起，[[蜜蜂地雷]]则会被引爆；两者按上述工作方式处理。
+
+对于不按上述工作或伤害方式处理的地面[[物品]]，{{Tooltip|<del>[[</del>容<del>器]]</del>|可作业的容器仍按工作方式处理，可能被摧毁，例如[[灵魂罐]]。}}<del>有 75% 的概率掉出全部内容物</del>，容器本身不会被直接销毁。{{Tooltip|可解除部署或仪式连接的物品|[[犬牙陷阱]]、[[荆棘陷阱]]和[[煤炭] […] 直接销毁。其他物品有 75% 的概率被直接销毁；若流星落在流星区域中心点 50 {{解释|距离单位}}以外，则必定销毁。</div><div class="label">复核后</div><div class="diff">部署状态下的[[海星陷阱]]会被陨石挖起，[[蜜蜂地雷]]则会被引爆；两者按上述工作方式处理。
+
+对于不按上述工作或伤害方式处理的地面[[物品]]，<ins>[[容器]]有 </ins>{{Tooltip|<ins>75% 的概率掉出全部内</ins>容<ins>物</ins>|可作业的容器仍按工作方式处理，可能被摧毁，例如[[灵魂罐]]。}}，容器本身不会被直接销毁。{{Tooltip|可解除部署或仪式连接的物品|[[犬牙陷阱]]、[[荆棘陷阱]]和[[煤炭] […] 直接销毁。其他物品有 75% 的概率被直接销毁；若流星落在流星区域中心点 50 {{解释|距离单位}}以外，则必定销毁。</div><p>拆开容器链接和 Tooltip 的点击目标，保留概率及可作业容器例外。</p><a href="https://docs.google.com/document/d/1E0zSgUkstntos6pZqyxIOa8UxYDReorSnimLvRYmpF4/edit#heading=h.cvw4twf8tg3d">在审阅 7 中查看</a></div></details></section><section data-book="8"><h3>审阅 8 · 火焰、爆炸与工具</h3><details id="change-1741"><summary><small>1741</small>火山魔杖</summary><div class="inside"><div class="label">上版建议</div><div class="diff">火山魔杖只能在[[海难世界]]和[[火山世界]]中使用。在角色 20 {{解释|距离单位}}内选择位置施法，会在以目标位 […] 雨尚未全部生成时耗尽同一根魔杖，之前施法中尚未生成的火雨会被取消；耗尽耐久的最后一次施法仍正常生成。}}[[火雨]]，每<del>两个相邻火雨的生成时间相</del>隔 0.5 秒。<del>{{Tooltip|</del>这些火雨不会留下呆龙蛋<del>|施法直接生成普通火雨，不使用火山爆发生成坠落呆龙蛋的概率</del>。<del>}}</del>使用后屏幕上会短暂出现火山灰特效。</div><div class="label">复核后</div><div class="diff">火山魔杖只能在[[海难世界]]和[[火山世界]]中使用。在角色 20 {{解释|距离单位}}内选择位置施法，会在以目标位 […] 雨尚未全部生成时耗尽同一根魔杖，之前施法中尚未生成的火雨会被取消；耗尽耐久的最后一次施法仍正常生成。}}[[火雨]]，每隔 0.5 秒<ins>生成一个</ins>。这些火雨不会留下<ins>[[</ins>呆龙蛋<ins>]]</ins>。使用后屏幕上会短暂出现火山灰特效。</div><p>“相邻”易被理解成落点接近。保留相邻两次生成的实际间隔及魔杖火雨特性，移除重复的代码解释。</p><a href="https://docs.google.com/document/d/1C9LWgTcdPHO8PVmcAl9uRpeFk3pliGrTYYnHR_7rzYQ/edit#heading=h.bdjg927tgsaj">在审阅 8 中查看</a></div></details></section><section data-book="9"><h3>审阅 9 · 洞穴生物与远古遗迹</h3><details id="change-补2"><summary><small>补2</small>远古灯柱 · 正文建议</summary><div class="inside"><div class="label">当前</div><div class="diff"><del>当</del>[[远古钥匙]]插入[[远古大门]]后，所有远古灯柱都会<del>发</del>光{{<del>待补充</del>|<del>发光范围</del>}}。</div><div class="label">审阅建议</div><div class="diff"><ins>将</ins>[[远古钥匙]]插入[[远古大门]]后，所有远古灯柱都会<ins>亮起，取回钥匙后熄灭。单根灯柱的</ins>光<ins>照随距离逐渐减弱。在没有其他光源时，距灯柱 24 </ins>{{<ins>解释</ins>|<ins>距离单位</ins>}}<ins>处仍可测得微弱光照，28 单位处的亮度读数为 0</ins>。</div><p>在无环境光的洞穴中分别测量一根和两根灯柱。这里给出单灯的两个采样点，角色免受黑暗攻击的距离还需单独验证。</p><a href="https://docs.google.com/document/d/13adfe0rNLaL6stS5QoBpDlkWiX9Fc2MSP2ecbvXRuG0/edit#heading=h.jkz028jpi9ka">在审阅 9 中查看</a></div></details><details id="change-1919"><summary><small>1919</small>酸雨</summary><div class="inside"><div class="label">上版建议</div><div class="diff">玩家打开的哈奇等容器内的硝石也会被纳入触发袭击概率的硝石数量内，不打开则不会被纳入。
+
+当袭击为某名玩家安排的[[洞穴蝙蝠]]数量至少为 5 只时，还会尝试从[[巨蝠洞]]及其外出个体中调来 1 只[[猎犬蝙蝠]]<del>。{{Tooltip|不保证</del>调来<del>成功|必须找到可用</del>的猎犬蝙蝠和<del>有效</del>落点<del>；数量门槛按本轮安排的普通蝙蝠数量判断，不要求它们已经全部成功生成</del>。<del>}}。</del></div><div class="label">复核后</div><div class="diff">玩家打开的哈奇等容器内的硝石也会被纳入触发袭击概率的硝石数量内，不打开则不会被纳入。
+
+当袭击为某名玩家安排的[[洞穴蝙蝠]]数量至少为 5 只时，还会尝试从[[巨蝠洞]]及其外出个体中调来 1 只[[猎犬蝙蝠]]<ins>，前提是有可</ins>调来的猎犬蝙蝠和<ins>可用</ins>落点。</div><p>正文已明确按本轮安排的普通蝙蝠数量计算。直接交代调来猎犬蝙蝠的两个条件，与猎犬蝙蝠页一致。</p><a href="https://docs.google.com/document/d/13adfe0rNLaL6stS5QoBpDlkWiX9Fc2MSP2ecbvXRuG0/edit#heading=h.v0aaesebwpoz">在审阅 9 中查看</a></div></details><details id="change-1932"><summary><small>1932</small>猎犬蝙蝠</summary><div class="inside"><div class="label">上版建议</div><div class="diff">在[[酸雨蝙蝠袭击]]中，当袭击为某名玩家安排的[[洞穴蝙蝠]]数量至少为 5 只时，还会尝试从[[巨蝠洞]]及其外出个体中调来 1 只[[猎犬蝙蝠]]<del>。{{Tooltip|不保证</del>调来<del>成功|必须找到可用</del>的猎犬蝙蝠和<del>有效</del>落点<del>；数量门槛按本轮安排的普通蝙蝠数量判断，不要求它们已经全部成功生成</del>。<del>}}。</del></div><div class="label">复核后</div><div class="diff">在[[酸雨蝙蝠袭击]]中，当袭击为某名玩家安排的[[洞穴蝙蝠]]数量至少为 5 只时，还会尝试从[[巨蝠洞]]及其外出个体中调来 1 只[[猎犬蝙蝠]]<ins>，前提是有可</ins>调来的猎犬蝙蝠和<ins>可用</ins>落点。</div><p>正文已明确按本轮安排数计算，保留可用个体和落点条件，与酸雨页一致。</p><a href="https://docs.google.com/document/d/13adfe0rNLaL6stS5QoBpDlkWiX9Fc2MSP2ecbvXRuG0/edit#heading=h.1ektispph391">在审阅 9 中查看</a></div></details><details id="change-1922"><summary><small>1922</small>猎犬蝙蝠</summary><div class="inside"><div class="label">上版建议</div><div class="diff">猎犬蝙蝠会吃掉 30 单位内、{{Tooltip|生成至少 8 秒|计时从物品实体生成时开始，拾起再丢下不会重新计时。}}的地上[[肉类食物]]。
+
+猎犬蝙蝠每隔 120 ~ 360 秒尝试生成 1 个[[鸟粪]]。8 单位内没有鸟粪，且 30 单位内的鸟粪少于 2 堆时，才会成功生成<del>；一整堆鸟粪只计为 1 堆</del>。</div><div class="label">复核后</div><div class="diff">猎犬蝙蝠会吃掉 30 单位内、{{Tooltip|生成至少 8 秒|计时从物品实体生成时开始，拾起再丢下不会重新计时。}}的地上[[肉类食物]]。
+
+猎犬蝙蝠每隔 120 ~ 360 秒尝试生成 1 个[[鸟粪]]。8 单位内没有鸟粪，且 30 单位内的鸟粪少于 2 堆时，才会成功生成。</div><p>“少于 2 堆”已经明确按堆计数，删除近义重复。</p><a href="https://docs.google.com/document/d/13adfe0rNLaL6stS5QoBpDlkWiX9Fc2MSP2ecbvXRuG0/edit#heading=h.1ektispph391">在审阅 9 中查看</a></div></details><details id="change-1939"><summary><small>1939</small>枯萎猎犬蝙蝠</summary><div class="inside"><div class="label">上版建议</div><div class="diff">**若两只攻击同一目标，且另一只没有附在生物头上，其中一只被取下时，自己的扑咬冷却会变为约 8 秒，另一只的剩余扑咬冷却<del>至少为</del>约 4 秒<del>。{{Tooltip|具体冷却|代码分别使用 6×1.333＝7.998 秒、6×0.667＝4.002 秒；不会把另一只已有的更长冷却缩短。}}</del>。
+**扑咬失败累计到 3 次后会进入冷却；普通攻击减少 1 次累计，扑上头后清零。攻击同一目标且另一只未附在生物头上时，失败也会计入另一只的累计次数。</div><div class="label">复核后</div><div class="diff">**若两只攻击同一目标，且另一只没有附在生物头上，其中一只被取下时，自己的扑咬冷却会变为约 8 秒，<ins>若</ins>另一只的剩余扑咬冷却<ins>较短，会延长到</ins>约 4 秒。
+**扑咬失败累计到 3 次后会进入冷却；普通攻击减少 1 次累计，扑上头后清零。攻击同一目标且另一只未附在生物头上时，失败也会计入另一只的累计次数。</div><p>“至少约 4 秒”已经保留原冷却更长时取原值的规则。千分之一秒的常数与乘法不改变玩法。</p><a href="https://docs.google.com/document/d/13adfe0rNLaL6stS5QoBpDlkWiX9Fc2MSP2ecbvXRuG0/edit#heading=h.hel3qgxxnxht">在审阅 9 中查看</a></div></details><details id="change-1935"><summary><small>1935</small>枯萎猎犬蝙蝠</summary><div class="inside"><div class="label">上版建议</div><div class="diff">{{Pic|32|id=horrorfuel}}×1（{{幸运影响|67% 概率}}额外掉落 1 个），{{Pic|32 […] 掉落 1 个），{{Pic|32|id=chesspiece_batboss_shadow_sketch}}×1&lt;br&gt;<del>{{Tooltip|</del>额外掉落分别判定<del>|两种额外燃料各自进行一次判定，可以只额外掉落其中一种、两种都额外掉落，或都不额外掉落</del>。<del>}}</del>{{hr}}当其他分身存活时，二选一：{{Pic|32|id=horrorfuel}}×1（约 67%）&lt;br&gt;{{Pic|32|id=nightmarefuel}}×1（约 33%）</div><div class="label">复核后</div><div class="diff">{{Pic|32|id=horrorfuel}}×1（{{幸运影响|67% 概率}}额外掉落 1 个），{{Pic|32 […] 掉落 1 个），{{Pic|32|id=chesspiece_batboss_shadow_sketch}}×1&lt;br&gt;<ins>两种燃料的</ins>额外掉落<ins>概率</ins>分别判定。{{hr}}当其他分身存活时，二选一：{{Pic|32|id=horrorfuel}}×1（约 67%）&lt;br&gt;{{Pic|32|id=nightmarefuel}}×1（约 33%）</div><p>保留两种燃料独立判定的结论，省去重复枚举四种组合。</p><a href="https://docs.google.com/document/d/13adfe0rNLaL6stS5QoBpDlkWiX9Fc2MSP2ecbvXRuG0/edit#heading=h.hel3qgxxnxht">在审阅 9 中查看</a></div></details><details id="change-2026"><summary><small>2026</small>枯萎岩石大师</summary><div class="inside"><div class="label">上版建议</div><div class="diff">{{未完成|图像待更新<del>；首次加入游戏的版本及加入模板数据待核对</del>。}}</div><div class="label">复核后</div><div class="diff">{{未完成|图像待更新。}}</div><p>当前正式加入数据已补齐。实体更新表 r213717 对应 751350，名称表 r213716 对应“咒终对决·下部”。旧图像仍有署名待更新说明。</p><a href="https://docs.google.com/document/d/13adfe0rNLaL6stS5QoBpDlkWiX9Fc2MSP2ecbvXRuG0/edit#heading=h.s85e60e8e8d5">在审阅 9 中查看</a></div></details><details id="change-2029"><summary><small>2029</small>枯萎岩石大师 · 撤回</summary><div class="inside"><div class="label">上版建议</div><div class="diff">&lt;!-- 首次加入版本及 Updates 数据补齐后，在花絮中恢复 {{加入|rocky_boss_shadow}}。 --&gt;</div><div class="label">复核后</div><div class="diff">撤回这条建议，沿用正式页面的现行写法。</div><p>正式页 r222415 已含花絮和加入模板。目标标题下展开已显示“枯萎岩石大师是在‘咒终对决·下部’中加入游戏的。”撤回隐藏模板的旧建议，保留正式原文。</p><a href="https://docs.google.com/document/d/13adfe0rNLaL6stS5QoBpDlkWiX9Fc2MSP2ecbvXRuG0/edit#heading=h.s85e60e8e8d5">在审阅 9 中查看</a></div></details><details id="change-2028"><summary><small>2028</small>枯萎岩石大师</summary><div class="inside"><div class="label">上版建议</div><div class="diff">=={{标题|行为}}==
+枯萎岩石大师会主动仇恨 10 {{解释|距离单位}}内可攻击的[[拟角色]]和[[怪物]]，但<del>不会主动选中</del>{{Tooltip|[[复活的骨架]]、[[远古织影者]]、[[暗影仆从]]、[[暗影巨兽]]及石虾类<del>|主动搜索排除 rocky、shadowthrall、shadowboss 和 stalker 标签；受到攻击后另按反击逻辑选择目标。}}</del>。{{Tooltip|追赶超过 26.6 秒|对选中目标结算一次攻击时，无论命中与否都会重置追赶计时；未选中任何目标的空 […] {Tooltip|短暂无敌|从上一段冲刺动作的第 27 帧开始，到下一段冲刺动作的第 4 帧结束；不覆盖整段冲刺。}}。</div><div class="label">复核后</div><div class="diff">=={{标题|行为}}==
+枯萎岩石大师会主动仇恨 10 {{解释|距离单位}}内可攻击的[[拟角色]]和[[怪物]]，但{{Tooltip|<ins>主动选择目标时会跳过|受到攻击时会另行选择反击目标。}}</ins>[[复活的骨架]]、[[远古织影者]]、[[暗影仆从]]、[[暗影巨兽]]及石虾类。{{Tooltip|追赶超过 26.6 秒|对选中目标结算一次攻击时，无论命中与否都会重置追赶计时；未选中任何目标的空 […] {Tooltip|短暂无敌|从上一段冲刺动作的第 27 帧开始，到下一段冲刺动作的第 4 帧结束；不覆盖整段冲刺。}}。</div><p>将主动择敌和受击反击的区别放在纯文字提示上，让四个实体名称各自可以直接点开。标签筛选保留在源码证据中。</p><a href="https://docs.google.com/document/d/13adfe0rNLaL6stS5QoBpDlkWiX9Fc2MSP2ecbvXRuG0/edit#heading=h.s85e60e8e8d5">在审阅 9 中查看</a></div></details></section><section data-book="10"><h3>审阅 10 · 树木与植物</h3><details id="change-补3"><summary><small>补3</small>烧焦的常青树 · 数据建议</summary><div class="inside"><div class="label">当前</div><div class="diff">workable_workleft = 1<del>0</del></div><div class="label">审阅建议</div><div class="diff">workable_workleft = 1</div><p>16 棵烧焦的常青树完成初始化后都只需砍 1 斧。《常青树》正文已经写对，需修正烧焦形态的数据取样，避免下次导出又显示 10。</p><a href="https://docs.google.com/document/d/14VwKxGwifMin1QwcUN90dPvx8c-ITIsqp8wskdt8pTE/edit#heading=h.wdbjmxms1f0j">在审阅 10 中查看</a></div></details><details id="change-1587"><summary><small>1587</small>植物登记表</summary><div class="inside"><div class="label">上版建议</div><div class="diff">研究一种作物的种子阶段，以及其{{Tooltip|已长成或巨大形态|两者研究任意一种即可，且与种子阶段的研究先后顺序无关。}}后，<del>对</del>应的<del>作物</del>[[种子]]才会<del>在名称中</del>显示作物名称，如“椭圆形的种子”和“簇状种子”分别显示为“[[胡萝卜种子]]”和“[[玉米种子]]”。</div><div class="label">复核后</div><div class="diff">研究一种作物的种子阶段，以及其{{Tooltip|已长成或巨大形态|两者研究任意一种即可，且与种子阶段的研究先后顺序无关。}}后，<ins>相</ins>应的[[种子]]才会显示作物名称，如“椭圆形的种子”和“簇状种子”分别显示为“[[胡萝卜种子]]”和“[[玉米种子]]”。</div><p>避免“对应的作物种子在名称中显示作物名称”的重复，保留普通/巨大共用研究和种子研究两个条件。</p><a href="https://docs.google.com/document/d/14VwKxGwifMin1QwcUN90dPvx8c-ITIsqp8wskdt8pTE/edit#heading=h.yccmyr44hqio">在审阅 10 中查看</a></div></details><details id="change-1588"><summary><small>1588</small>植物登记表</summary><div class="inside"><div class="label">上版建议</div><div class="diff">[[农作物]]的登记进度共计 5 项：种子、萌芽、小、中，以及{{Tooltip|已长成或巨大形态|两者合计为一项，研究任意一种即可；腐烂形态不计入解锁进度。}}。完成其中任意 2、3、4、5 项研究后，详情页会依次解锁<del>应季</del>季节、耗水速度、营养消耗与产出、作物简介。
+
+[[杂草]]的登记进度共计 3 项：小、中、{{Tooltip|已长成形态 […] 便依次解锁耗水速度、营养消耗、效果。完成全部进度后，农作物和杂草才会解锁对应的“小结”卡。信息主要以图形表示，含义如下：</div><div class="label">复核后</div><div class="diff">[[农作物]]的登记进度共计 5 项：种子、萌芽、小、中，以及{{Tooltip|已长成或巨大形态|两者合计为一项，研究任意一种即可；腐烂形态不计入解锁进度。}}。完成其中任意 2、3、4、5 项研究后，详情页会依次解锁<ins>适宜的</ins>季节、耗水速度、营养消耗与产出、作物简介。
+
+[[杂草]]的登记进度共计 3 项：小、中、{{Tooltip|已长成形态 […] 便依次解锁耗水速度、营养消耗、效果。完成全部进度后，农作物和杂草才会解锁对应的“小结”卡。信息主要以图形表示，含义如下：</div><p>同一句给的是研究解锁项目，去掉“应季季节”的重复。</p><a href="https://docs.google.com/document/d/14VwKxGwifMin1QwcUN90dPvx8c-ITIsqp8wskdt8pTE/edit#heading=h.yccmyr44hqio">在审阅 10 中查看</a></div></details><details id="change-1640"><summary><small>1640</small>荆棘花</summary><div class="inside"><div class="label">上版建议</div><div class="diff">世界生成时，会在每个{{分类|荆棘区}}区块的中心放置 1 个不可见的荆棘生成点，总数取决于这类区块的生成数量。{{To […] 
+
+进入[[繁茂季]]时，会从符合条件的生成点中随机选取至多 7 个，选中点两两相距至少 40 {{解释|距离单位}}。<del>只有这些点会在本轮生成</del>荆棘花和最初的荆棘<del>，未</del>选中的点<del>不会在本轮自行生成荆棘</del>。</div><div class="label">复核后</div><div class="diff">世界生成时，会在每个{{分类|荆棘区}}区块的中心放置 1 个不可见的荆棘生成点，总数取决于这类区块的生成数量。{{To […] 
+
+进入[[繁茂季]]时，会从符合条件的生成点中随机选取至多 7 个，选中点两两相距至少 40 {{解释|距离单位}}。荆棘花和最初的荆棘<ins>只会在</ins>选中的点<ins>出现</ins>。</div><p>用正面结果说明选中点用途。未选中点不会生成是上一句的重复。</p><a href="https://docs.google.com/document/d/14VwKxGwifMin1QwcUN90dPvx8c-ITIsqp8wskdt8pTE/edit#heading=h.6dhzoxn8495k">在审阅 10 中查看</a></div></details><details id="change-1610"><summary><small>1610</small>煤炭</summary><div class="inside"><div class="label">上版建议</div><div class="diff">{|class=&quot;wikitable&quot; style=&quot;text-align:center&quot;
+!温度
+!0 ~ 30 度
+ […] 
+|-
+!捡起时的基础火焰伤害
+|无
+|colspan=&quot;2&quot;|{{Tooltip|3|捡起温度高于 30 度的煤炭时，<del>先将其转为物品状态，再将温度夹取到</del> 25 度，并对拾取者造成<del>瞬时</del>火焰伤害；仍受火焰伤害倍率和无敌状态影响。}}
+|}</div><div class="label">复核后</div><div class="diff">{|class=&quot;wikitable&quot; style=&quot;text-align:center&quot;
+!温度
+!0 ~ 30 度
+ […] 
+|-
+!捡起时的基础火焰伤害
+|无
+|colspan=&quot;2&quot;|{{Tooltip|3|捡起温度高于 30 度的煤炭时，<ins>煤炭会降至</ins> 25 度，并对拾取者造成<ins>一次</ins>火焰伤害；<ins>实际伤害</ins>仍受火焰伤害倍率和无敌状态影响。}}
+|}</div><p>“夹取”是实现术语。写清落入物品栏后的温度和捡起时受伤。</p><a href="https://docs.google.com/document/d/14VwKxGwifMin1QwcUN90dPvx8c-ITIsqp8wskdt8pTE/edit#heading=h.vodpb2nwooae">在审阅 10 中查看</a></div></details></section><section data-book="11"><h3>审阅 11 · 电路、机器与储存</h3><details id="change-966"><summary><small>966</small>备份底盘</summary><div class="inside"><div class="label">上版建议</div><div class="diff">学习了“一级冷备”技能的 WX-78可以对已绑定的备份底盘进行意识传输：消耗该备份底盘，传送到备份底盘所在的位置，并在原本所在处留下一个新的备份底盘。玩家的生命值、<del>精神</del>值、饥饿值、潮湿度、体温、<del>buff </del>等<del>个人属性</del>，以及目前安装的[[电路板]]、所拥有的电荷、[[物品栏]]中的物品和当前所使用的皮肤，都会被替换为被使用备份底盘的状态，而原本的这些内容则会被留在新备份底盘中。意识传输前，玩家携带的[[独特物品]]会先掉落在原地。</div><div class="label">复核后</div><div class="diff">学习了“一级冷备”技能的 WX-78<ins> </ins>可以对已绑定的备份底盘进行意识传输：消耗该备份底盘，传送到备份底盘所在的位置，并在原本所在处留下一个新的备份底盘。玩家的生命值、<ins>理智</ins>值、饥饿值、潮湿度、体温、<ins>状态效果</ins>等，以及目前安装的[[电路板]]、所拥有的电荷、[[物品栏]]中的物品和当前所使用的皮肤，都会被替换为被使用备份底盘的状态，而原本的这些内容则会被留在新备份底盘中。意识传输前，玩家携带的[[独特物品]]会先掉落在原地。</div><p>修正角色名后缺少空格及同段沿用的非正式属性名。</p><a href="https://docs.google.com/document/d/1BG4KmOBHYHczvFrQf-FnFuyRxbgpC2h4IunLpds8WNs/edit#heading=h.f7rla4yzfsv9">在审阅 11 中查看</a></div></details><details id="change-965"><summary><small>965</small>附身底盘</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* 附身底盘启动[[电刑机]]的距离小于实际最大控制距离<del>，因此</del>目标<del>稍微远</del>离<del>附身底盘时</del>，<del>它</del>仍<del>可</del>在<del>实际</del>最大控制距离内继续操控电刑机<del>攻击</del>。</div><div class="label">复核后</div><div class="diff">* 附身底盘启动[[电刑机]]的距离小于实际最大控制距离<ins>。</ins>目标离<ins>开启动范围后</ins>，<ins>只要</ins>仍在最大控制距离内<ins>且底盘仍在攻击，就可以</ins>继续操控电刑机。</div><p>区分启动距离与维持距离，并保留领袖脱战等停止攻击的条件。</p><a href="https://docs.google.com/document/d/1BG4KmOBHYHczvFrQf-FnFuyRxbgpC2h4IunLpds8WNs/edit#heading=h.37q8wycedfrc">在审阅 11 中查看</a></div></details></section><section data-book="12"><h3>审阅 12 · 鱼人、猪人与交易</h3><details id="change-422"><summary><small>422</small>沃特</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* 沃特[[溺水]]时会保住基本物品栏中的物品和手部装备，并<del>且只会</del> {{Tooltip|<del>+ </del>50|在海滨、浅海及水中木海域溺水时为三分之一，约 16.7。}} {{潮湿度}}<del>；[[鼠标栏]]中的物品仍可能掉落</del>。</div><div class="label">复核后</div><div class="diff">* 沃特[[溺水]]时会保住基本物品栏中的物品和手部装备，并<ins>增加</ins> {{Tooltip|50|在海滨、浅海及水中木海域溺水时为三分之一，约 16.7。}} {{潮湿度}}。</div><p>浅水倍率和保留基本物品栏、手部装备有证据。正常沉没之前鼠标栏是否可持续持物仍无足够证据，撤去这一断言。</p><a href="https://docs.google.com/document/d/1Ix383rHhzgqZCorcdC__6WSWQsRk30clGVDCAr3LmAo/edit#heading=h.f8amvfczudzv">在审阅 12 中查看</a></div></details><details id="change-797"><summary><small>797</small>沃特</summary><div class="inside"><div class="label">上版建议</div><div class="diff">*查理被击败后，沃特在[[黑暗]]中的预警台词是“<del>我应该是看到可怕的夜晚女士了！”&lt;!--STRINGS.</del>CHARACTERS.WURT.ANNOUNCE_GRUE_NOCHARLIE<del>；站点文本数据补全后可改回文本模板。--&gt;</del></div><div class="label">复核后</div><div class="diff">*查理被击败后，沃特在[[黑暗]]中的预警台词是“<ins>{{文本|dst|</ins>CHARACTERS.WURT.ANNOUNCE_GRUE_NOCHARLIE<ins>}}”</ins></div><p>灰机在沃特页实际展开新的台词键，得到与官方中文逐字一致的“我应该是看到可怕的夜晚女士了！”。恢复文本模板，移除已过时的缺键说明。</p><a href="https://docs.google.com/document/d/1Ix383rHhzgqZCorcdC__6WSWQsRk30clGVDCAr3LmAo/edit#heading=h.f8amvfczudzv">在审阅 12 中查看</a></div></details><details id="change-507"><summary><small>507</small>变异鱼人</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* 结束追随的变异鱼人会转化为鱼人并继承原来的生命值百分比、[[物品栏]]、所属巢穴关系和仇恨目标。<del>{{Tooltip|返巢说明|</del>转化<del>会重新生成</del>鱼人<del>，原实体停止追随时设置的返巢</del>传送<del>状态不会转移给新实体</del>。<del>}}</del></div><div class="label">复核后</div><div class="diff">* 结束追随的变异鱼人会转化为鱼人并继承原来的生命值百分比、[[物品栏]]、所属巢穴关系和仇恨目标。<ins>这次结束追随不会使</ins>转化<ins>后的</ins>鱼人传送<ins>回巢</ins>。</div><p>把“返巢说明”和新旧实体间的状态转移翻译为实际结果，区分传送回巢与保留巢穴归属。</p><a href="https://docs.google.com/document/d/1Ix383rHhzgqZCorcdC__6WSWQsRk30clGVDCAr3LmAo/edit#heading=h.skk0lcz4at81">在审阅 12 中查看</a></div></details><details id="change-500"><summary><small>500</small>变异鱼人</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* 结束追随的变异鱼人守卫会转化为忠诚鱼人守卫并继承原来的[[物品栏]]、所属巢穴关系和仇恨目标。鱼人之王存在时保留原生命值百分比，不存在时回满生命值。<del>{{Tooltip|返巢说明|</del>转化<del>会重新生成鱼人，原实体停止追随时设置</del>的<del>返巢</del>传送<del>状态不会转移给新实体</del>。<del>}}</del>
+
+{{clear}}
+
+=={{标题|花絮}}==
+{{加入|merm_lunar|变异鱼人和变异鱼人守卫}}
+=={ […] ion.gif|保持不沉没官方直播Rhymes with Play中展示的使用纯粹辉煌概念动画。
+&lt;/gallery&gt;
+</div><div class="label">复核后</div><div class="diff">* 结束追随的变异鱼人守卫会转化为忠诚鱼人守卫并继承原来的[[物品栏]]、所属巢穴关系和仇恨目标。鱼人之王存在时保留原生命值百分比，不存在时回满生命值。<ins>这次结束追随不会使</ins>转化<ins>后</ins>的<ins>守卫</ins>传送<ins>回巢</ins>。
+
+{{clear}}
+
+=={{标题|花絮}}==
+{{加入|merm_lunar|变异鱼人和变异鱼人守卫}}
+=={ […] ion.gif|保持不沉没官方直播Rhymes with Play中展示的使用纯粹辉煌概念动画。
+&lt;/gallery&gt;
+</div><p>把“返巢说明”和新旧实体间的状态转移翻译为实际结果，区分传送回巢与保留巢穴归属。</p><a href="https://docs.google.com/document/d/1Ix383rHhzgqZCorcdC__6WSWQsRk30clGVDCAr3LmAo/edit#heading=h.skk0lcz4at81">在审阅 12 中查看</a></div></details><details id="change-2056"><summary><small>2056</small>猪人守卫</summary><div class="inside"><div class="label">上版建议</div><div class="diff">===装备===
+猪人守卫可以接受并装备玩家给予的[[头部装备]]；再给予一件时，会把原来佩戴的头部装备丢在地上。带有护甲的头部装备能为它减伤，并按受到的攻击消耗耐久。
+
+<del>其他装备效果取决于各自的生效条件。{{Tooltip|不同效果对</del>猪人守卫<del>的适用情况不同|例如，</del>[[矿工帽]]<del>可以</del>照明并消耗燃料，[[羽毛帽]]<del>的招</del>鸟<del>效果则不生效</del>。帽子的保暖和理智恢复效果对<del>猪人守卫</del>无效<del>；装备自身的使用耗损仍按各自规则计算</del>。&lt;!--猪人守卫没有 birdattractor、temperature 或 sanity 组件。牛帽装备回调仍会给它添加 beefalo 标签。--&gt;<del>}}。</del>&lt;!--青蛙的偷取调用 Inventory:FindItem，不检查装备栏，因而不会偷走正在佩戴的帽子。--&gt;</div><div class="label">复核后</div><div class="diff">===装备===
+猪人守卫可以接受并装备玩家给予的[[头部装备]]；再给予一件时，会把原来佩戴的头部装备丢在地上。带有护甲的头部装备能为它减伤，并按受到的攻击消耗耐久。
+
+猪人守卫<ins>戴上</ins>[[矿工帽]]<ins>后能</ins>照明并消耗燃料，<ins>但戴上</ins>[[羽毛帽]]<ins>不会吸引</ins>鸟。帽子的保暖和理智恢复效果对<ins>它</ins>无效。&lt;!--猪人守卫没有 birdattractor、temperature 或 sanity 组件。牛帽装备回调仍会给它添加 beefalo 标签。--&gt;&lt;!--青蛙的偷取调用 Inventory:FindItem，不检查装备栏，因而不会偷走正在佩戴的帽子。--&gt;</div><p>直接说明交换帽子的实际效果，保留护甲耐久及矿工帽照明耗油，删除两句同义的空泛总括。</p><a href="https://docs.google.com/document/d/1Ix383rHhzgqZCorcdC__6WSWQsRk30clGVDCAr3LmAo/edit#heading=h.nnjs079jeys0">在审阅 12 中查看</a></div></details><details id="change-565"><summary><small>565</small>坠毁的热气球</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* <del>破坏</del>猪镇世界<del>中的</del>泄气的气球<del>掉落的</del>[[布]]<del>可以</del>用于制作[[软木帽]]<del>，这在游戏前期非常有用</del>。</div><div class="label">复核后</div><div class="diff">* <ins>在</ins>猪镇世界<ins>，破坏</ins>泄气的气球<ins>可获得</ins>[[布]]<ins>，</ins>用于制作[[软木帽]]。</div><p>先交代世界和实际掉落，再交代用途；删去没有给出判断依据的“非常有用”。</p><a href="https://docs.google.com/document/d/1Ix383rHhzgqZCorcdC__6WSWQsRk30clGVDCAr3LmAo/edit#heading=h.1fikdmgvk5co">在审阅 12 中查看</a></div></details><details id="change-1867"><summary><small>1867</small>可交易/单机版</summary><div class="inside"><div class="label">上版建议</div><div class="diff">{{置顶导航}}
+&#x27;&#x27;&#x27;可交易&#x27;&#x27;&#x27;是[[饥荒]]中的一类物品属性。<del>此</del>类物品<del>可通过“</del>给予<del>”动作交给能够接收</del>物品<del>的对象；对方是否接受以及</del>给予后<del>的</del>效果，取决于<del>该</del>对象<del>的接收规则</del>。
+
+下表的&#x27;&#x27;&#x27;交易价值&#x27;&#x27;&#x27;表示将一件物品交给{{单机版|猪王}}时可换得的{{单机版|金块}}数量。猪王只接受交易价值大于 0 的物品，且只能在白天或黄昏交易。<del>{{Tooltip|交易价值不是所有对象通用的接受条件|该数值对应物品的 goldvalue。其他对象分别检查自己的条件，因此交易价值为 0 不代表物品不能给予任何对象。}}。</del>
+
+{{分类查询|ver=ds|可交易|交易价值}}[[Category:单机版]]</div><div class="label">复核后</div><div class="diff">{{置顶导航}}
+&#x27;&#x27;&#x27;可交易&#x27;&#x27;&#x27;是[[饥荒]]中的一类物品属性。<ins>玩家可以将这</ins>类物品<ins>用于交易。能</ins>给予<ins>哪些</ins>物品<ins>、</ins>给予后<ins>有什么</ins>效果，取决于<ins>交易</ins>对象。
+
+下表的&#x27;&#x27;&#x27;交易价值&#x27;&#x27;&#x27;表示将一件物品交给{{单机版|猪王}}时可换得的{{单机版|金块}}数量。猪王只接受交易价值大于 0 的物品，且只能在白天或黄昏交易。
+
+{{分类查询|ver=ds|可交易|交易价值}}[[Category:单机版]]</div><p>猪王的交易价值已经定义为换得的金块数；其他生物的用途在首段概括，无须再让读者了解字段名。</p><a href="https://docs.google.com/document/d/1Ix383rHhzgqZCorcdC__6WSWQsRk30clGVDCAr3LmAo/edit#heading=h.s5b3szumln0c">在审阅 12 中查看</a></div></details></section><section data-book="13"><h3>审阅 13 · 沃尔特、睡眠与战斗</h3><details id="change-160"><summary><small>160</small>沃比</summary><div class="inside"><div class="label">上版建议</div><div class="diff">，也可以派遣沃比向预先标记的地点投递物品。
+
+{{Anchor|物品投递}}玩家可用“标记地点”记录沃比当前所在的陆地位置，再通过“运送”在地图上选择该标记，并执行“放下物品”。沃比到达后，会 […] 物品会整堆转移，优先存入已有同种物品且容量足够的容器。找不到还能接收剩余物品的容器后，沃比会带着剩余物品返回沃尔特身边。</div><div class="label">复核后</div><div class="diff">，也可以派遣沃比向预先标记的地点投递物品。
+
+{{Anchor|物品投递<ins>|</ins>}}玩家可用“标记地点”记录沃比当前所在的陆地位置，再通过“运送”在地图上选择该标记，并执行“放下物品”。沃比到达后，会 […] 物品会整堆转移，优先存入已有同种物品且容量足够的容器。找不到还能接收剩余物品的容器后，沃比会带着剩余物品返回沃尔特身边。</div><p>这里是段首定位点。显式隐藏锚点文字，避免它与下句主语或“学习”直接拼接。关联页的跳转名称不变。</p><a href="https://docs.google.com/document/d/1njeKidgs8S4cmgs_r0qkvq44lMcwqnCCX_9ZcXPF1yg/edit#heading=h.v86x7lgtjy3i">在审阅 13 中查看</a></div></details><details id="change-365"><summary><small>365</small>沃比</summary><div class="inside"><div class="label">上版建议</div><div class="diff">*{{Anchor|自动拾取}}学习“{{Skill|walter_woby_itemfetcher|width=24}}漫游拾取者”并开启拾取指令 […] ]]的弹弓时，沃比会优先捡回这种弹药，并交还给主人。她先搜索沃尔特周围 18 单位，没有找到时再搜索自己周围 9 单位。</div><div class="label">复核后</div><div class="diff">*{{Anchor|自动拾取<ins>|</ins>}}学习“{{Skill|walter_woby_itemfetcher|width=24}}漫游拾取者”并开启拾取指令 […] ]]的弹弓时，沃比会优先捡回这种弹药，并交还给主人。她先搜索沃尔特周围 18 单位，没有找到时再搜索自己周围 9 单位。</div><p>这里是段首定位点。显式隐藏锚点文字，避免它与下句主语或“学习”直接拼接。关联页的跳转名称不变。</p><a href="https://docs.google.com/document/d/1njeKidgs8S4cmgs_r0qkvq44lMcwqnCCX_9ZcXPF1yg/edit#heading=h.v86x7lgtjy3i">在审阅 13 中查看</a></div></details><details id="change-367"><summary><small>367</small>沃比</summary><div class="inside"><div class="label">上版建议</div><div class="diff">*{{Anchor|协同采集}}学习“{{Skill|walter_woby_foraging|width=24}}毛绒觅食者”并开启采集指令后，小 […] ]]，额外从地上挖出 1 个主要产物。目标须在沃尔特 15 单位内；沃尔特未完成采集就中止动作时，沃比也会取消该次协助。</div><div class="label">复核后</div><div class="diff">*{{Anchor|协同采集<ins>|</ins>}}学习“{{Skill|walter_woby_foraging|width=24}}毛绒觅食者”并开启采集指令后，小 […] ]]，额外从地上挖出 1 个主要产物。目标须在沃尔特 15 单位内；沃尔特未完成采集就中止动作时，沃比也会取消该次协助。</div><p>这里是段首定位点。显式隐藏锚点文字，避免它与下句主语或“学习”直接拼接。关联页的跳转名称不变。</p><a href="https://docs.google.com/document/d/1njeKidgs8S4cmgs_r0qkvq44lMcwqnCCX_9ZcXPF1yg/edit#heading=h.v86x7lgtjy3i">在审阅 13 中查看</a></div></details><details id="change-1734"><summary><small>1734</small>沃比训练站</summary><div class="inside"><div class="label">上版建议</div><div class="diff">|佩戴敏捷徽章并骑乘大沃比时，每满 10 秒增加 1/576 熟练度，静止也会增长。持续骑乘 12 天可升至 100%。<del>{{Tooltip|计时方式|下鞍会取消当前未满 10 秒的计时，重新骑乘后重新计时。}}</del></div><div class="label">复核后</div><div class="diff">|佩戴敏捷徽章并骑乘大沃比时，每满 10 秒增加 1/576 熟练度，静止也会增长。<ins>下鞍时不足 10 秒的部分不计。</ins>持续骑乘 12 天可升至 100%。</div><p>说明下鞍对增长的实际影响，去掉表格正文里悬空的“计时方式”。</p><a href="https://docs.google.com/document/d/1njeKidgs8S4cmgs_r0qkvq44lMcwqnCCX_9ZcXPF1yg/edit#heading=h.arpo2w1rnv3e">在审阅 13 中查看</a></div></details><details id="change-1647"><summary><small>1647</small>催眠</summary><div class="inside"><div class="label">上版建议</div><div class="diff">|施加的催眠值
+|{{Tooltip|0.1|仅在目标尚未昏睡且当前催眠值低于 0.1 时增加<del>；不会持续无条件累加</del>。}}
+|0.1
+|0.35</div><div class="label">复核后</div><div class="diff">|施加的催眠值
+|{{Tooltip|0.1|仅在目标尚未昏睡且当前催眠值低于 0.1 时增加。}}
+|0.1
+|0.35</div><p>已写明触发条件，删掉重复的反面表述，与克劳斯条同步。</p><a href="https://docs.google.com/document/d/1njeKidgs8S4cmgs_r0qkvq44lMcwqnCCX_9ZcXPF1yg/edit#heading=h.7mgbzrdppsor">在审阅 13 中查看</a></div></details><details id="change-662"><summary><small>662</small>伤害</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* 对于物理伤害，$最终防御端伤害 = f_{位面实体抵抗}((最终攻击端伤害 × (100\% – 盔甲阵营减伤) × […] 
+
+这里的自身标签伤害倍率不包括盔甲的阵营减伤；固定附伤的触发条件见上文。没有位面实体抵抗时，物理伤害不经过该函数转换。<del>{{Tooltip|附着生物的例外|</del>当<del>发动</del>攻击<del>的生物本身</del>占用角色的装备栏时，盔甲的阵营减伤、物理防御和位面防御均不参与这次伤害计算。<del>}}</del></div><div class="label">复核后</div><div class="diff">* 对于物理伤害，$最终防御端伤害 = f_{位面实体抵抗}((最终攻击端伤害 × (100\% – 盔甲阵营减伤) × […] 
+
+这里的自身标签伤害倍率不包括盔甲的阵营减伤；固定附伤的触发条件见上文。没有位面实体抵抗时，物理伤害不经过该函数转换。当攻击<ins>者</ins>占用<ins>受击</ins>角色的装备栏时，盔甲的阵营减伤、物理防御和位面防御均不参与这次伤害计算。</div><p>直接说明这两条计算公式的适用边界。保留蝙蝠帽造成的可达例外，不用另造“附着生物的例外”提示标题。</p><a href="https://docs.google.com/document/d/1njeKidgs8S4cmgs_r0qkvq44lMcwqnCCX_9ZcXPF1yg/edit#heading=h.8wmfi12fyek9">在审阅 13 中查看</a></div></details><details id="change-1893"><summary><small>1893</small>蝙蝠帽</summary><div class="inside"><div class="label">上版建议</div><div class="diff">装备蝙蝠帽且未处于骑乘状态时，使用近战攻击命中可吸血的目标，若使用者生命值未满、目标受击后仍存活，则每次命中恢复 <del>6.8 {{生命值}}。</del>{{Tooltip|<del>范围攻击的回复量可能降低</del>|同次攻击命中多个目标时，回复量还会乘以该攻击<del>设置</del>的范围回复衰减倍率。<del>远程武器和投射物</del>命<del>中不触发此效果。</del>}}。</div><div class="label">复核后</div><div class="diff">装备蝙蝠帽且未处于骑乘状态时，使用近战攻击命中<ins>[[</ins>可吸血<ins>]]</ins>的目标，若使用者<ins>[[</ins>生命值<ins>]]</ins>未满、目标受击后仍存活，则每次命中恢复 {{Tooltip|<ins>6.8</ins>|同次攻击命中多个目标时，回复量还会乘以该攻击的范围回复衰减倍率。<ins>}} {{生</ins>命<ins>值</ins>}}。</div><p>恢复原段已有的可吸血和生命值入口。默认回复量直接带上范围攻击例外，“近战攻击”已排除远程，无须再反写。</p><a href="https://docs.google.com/document/d/1njeKidgs8S4cmgs_r0qkvq44lMcwqnCCX_9ZcXPF1yg/edit#heading=h.p11da5e6lvlz">在审阅 13 中查看</a></div></details></section><section data-book="14"><h3>审阅 14 · 潮湿、降水与灭火</h3><details id="change-825"><summary><small>825</small>降水/单机版</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* 水分增长速度乘数，<del>{{Tooltip|</del>通常为 1<del>|世界设置</del>可<del>改变此乘数，见</del>[[#自定义世界|自定义世界]]。<del>}}。</del></div><div class="label">复核后</div><div class="diff">* 水分增长速度乘数，通常为 1<ins>，</ins>可<ins>在</ins>[[#自定义世界|自定义世界]]<ins>中调整</ins>。</div><p>句子只需一个同页入口即可交代设置去向，移除必须先展开提示才能跳转的额外操作。</p><a href="https://docs.google.com/document/d/1g6jk5QSg1LxHpwmGXA_ieA7yhb3PRD8pXxAo-pA8VJU/edit#heading=h.j1tg1mcd8w1e">在审阅 14 中查看</a></div></details></section><section data-book="15"><h3>审阅 15 · 生物巢穴与作物</h3><details id="change-1547"><summary><small>1547</small>企鸥</summary><div class="inside"><div class="label">上版建议</div><div class="diff">企鸥<del>还</del>会攻击正前方 2 单位内<del>、</del>可攻击的墙体<del>，{{Tooltip|无需处于迁徙或饥饿状态|正在执行更高优先级的</del>捡蛋、逃跑、战斗或进食<del>行为</del>时<del>，不执</del>行这<del>项检查</del>。<del>}}。</del></div><div class="label">复核后</div><div class="diff"><ins>即使没有迁徙或挨饿，</ins>企鸥<ins>也</ins>会攻击正前方 2 单位内可攻击的墙体<ins>。</ins>捡蛋、逃跑、战斗或进食时<ins>优先进</ins>行这<ins>些活动</ins>。</div><p>将墙体行为的条件写成玩家可见动作；无需用提示翻译行为节点优先级。单机、联机一起核对。</p><a href="https://docs.google.com/document/d/1QMUeogQEx2ym5pQSpAA8NTRJmT5_4096pNH7g3O9nNw/edit#heading=h.upd41gg3c5do">在审阅 15 中查看</a></div></details><details id="change-1847"><summary><small>1847</small>自定义世界</summary><div class="inside"><div class="label">上版建议</div><div class="diff">影响从[[花]]自然生成[[蝴蝶#自定义世界|蝴蝶]]时的附近数量上限，每<del>次统计一</del>名玩家周围 64 {{解释|距离单位}}内已有的蝴蝶<del>。{{Tooltip|每名玩家</del>分别<del>检查周围数量|同一只蝴蝶可以同时计入多个玩家的检查范围，并非每名玩家各自拥有一份独立配额</del>。<del>}}</del></div><div class="label">复核后</div><div class="diff">影响从[[花]]自然生成[[蝴蝶#自定义世界|蝴蝶]]时的附近数量上限，<ins>按</ins>每名玩家周围 64 {{解释|距离单位}}内已有的蝴蝶<ins>数量</ins>分别<ins>判断</ins>。</div><p>给出每名玩家的计数范围即可确定重叠时如何理解。移除对同一规则的重复说明。</p><a href="https://docs.google.com/document/d/1QMUeogQEx2ym5pQSpAA8NTRJmT5_4096pNH7g3O9nNw/edit#heading=h.931lk7ejlfx8">在审阅 15 中查看</a></div></details><details id="change-1959"><summary><small>1959</small>自定义世界</summary><div class="inside"><div class="label">上版建议</div><div class="diff">| style=&quot;text-align:center&quot; |&#x27;&#x27;&#x27;巨石枝&#x27;&#x27;&#x27;
+|[[File:Boulderbough Settings Icon.png|64px|center]]
+|影响世界生成时两种外形的[[巨石枝]]数量，包括树形和砍倒后的巨石形态。<del>{{Tooltip|</del>游戏开始后的再生<del>另行设置|此项调整新世界的初始分布；</del>[[世界规则]]中的“巨石枝”选项<del>调整之后的再生</del>。<del>}}</del></div><div class="label">复核后</div><div class="diff">| style=&quot;text-align:center&quot; |&#x27;&#x27;&#x27;巨石枝&#x27;&#x27;&#x27;
+|[[File:Boulderbough Settings Icon.png|64px|center]]
+|影响世界生成时两种外形的[[巨石枝]]数量，包括树形和砍倒后的巨石形态。游戏开始后的再生<ins>由</ins>[[世界规则]]中的“巨石枝”选项<ins>控制</ins>。</div><p>用一句话区分同名的初始分布和再生设置，删去重复总括。</p><a href="https://docs.google.com/document/d/1QMUeogQEx2ym5pQSpAA8NTRJmT5_4096pNH7g3O9nNw/edit#heading=h.931lk7ejlfx8">在审阅 15 中查看</a></div></details><details id="change-1962"><summary><small>1962</small>自定义世界</summary><div class="inside"><div class="label">上版建议</div><div class="diff">| style=&quot;text-align:center&quot; |&#x27;&#x27;&#x27;蘑菇树&#x27;&#x27;&#x27;
+|[[File:Mushroom Tree Settings Icon.png|64px|center]]
+|影响世界生成时的[[红蘑菇树]]、[[绿蘑菇树]]、[[蓝蘑菇树]]和[[月亮蘑菇树]]数量。<del>{{Tooltip|</del>游戏开始后<del>的再生另行设置|</del>普通蘑菇树和月亮蘑菇树的再生分别由世界规则中的“蘑菇树”和“月亮蘑菇树”选项<del>调整</del>。<del>}}</del></div><div class="label">复核后</div><div class="diff">| style=&quot;text-align:center&quot; |&#x27;&#x27;&#x27;蘑菇树&#x27;&#x27;&#x27;
+|[[File:Mushroom Tree Settings Icon.png|64px|center]]
+|影响世界生成时的[[红蘑菇树]]、[[绿蘑菇树]]、[[蓝蘑菇树]]和[[月亮蘑菇树]]数量。游戏开始后<ins>，</ins>普通蘑菇树和月亮蘑菇树的再生分别由世界规则中的“蘑菇树”和“月亮蘑菇树”选项<ins>控制</ins>。</div><p>将两种再生设置直接写在对应的初始生成说明后。</p><a href="https://docs.google.com/document/d/1QMUeogQEx2ym5pQSpAA8NTRJmT5_4096pNH7g3O9nNw/edit#heading=h.931lk7ejlfx8">在审阅 15 中查看</a></div></details><details id="change-2031"><summary><small>2031</small>自定义世界</summary><div class="inside"><div class="label">上版建议</div><div class="diff">|{{Anchor|洞穴石虾初始数量|}}影响世界生成时[[石虾#初始生成数量|石虾]]的<del>初始个体</del>数量，石虾随后自行<del>组成石虾</del>群。<del>{{Tooltip|初始分布与再生分别设置|此项按石虾个体增减初始分布；</del>游戏开始后的石虾群再生由[[世界规则]]中的“石虾”选项<del>调整</del>。<del>}}。</del></div><div class="label">复核后</div><div class="diff">|{{Anchor|洞穴石虾初始数量|}}影响世界生成时[[石虾#初始生成数量|石虾]]的数量，<ins>这些</ins>石虾随后<ins>会</ins>自行<ins>结</ins>群。游戏开始后的石虾群再生由[[世界规则]]中的“石虾”选项<ins>控制</ins>。</div><p>设定改变初始石虾个体数，之后才结群，保留独立再生入口，删除重复讲解。</p><a href="https://docs.google.com/document/d/1QMUeogQEx2ym5pQSpAA8NTRJmT5_4096pNH7g3O9nNw/edit#heading=h.931lk7ejlfx8">在审阅 15 中查看</a></div></details><details id="change-1548"><summary><small>1548</small>企鸥/单机版</summary><div class="inside"><div class="label">上版建议</div><div class="diff">企鸥<del>还</del>会攻击正前方 2 单位内<del>、</del>可攻击的墙体<del>，{{Tooltip|无需处于迁徙或饥饿状态|正在执行更高优先级的</del>捡蛋、逃跑、战斗或进食<del>行为</del>时<del>，不执</del>行这<del>项检查</del>。<del>}}。这一行为仅选择墙体，不选择箱子和火坑。</del></div><div class="label">复核后</div><div class="diff"><ins>即使没有迁徙或挨饿，</ins>企鸥<ins>也</ins>会攻击正前方 2 单位内可攻击的墙体<ins>。</ins>捡蛋、逃跑、战斗或进食时<ins>优先进</ins>行这<ins>些活动</ins>。</div><p>墙体已限定适用对象，箱子和火坑是排查过的旧猜想。与联机版同步保留可观察条件。</p><a href="https://docs.google.com/document/d/1QMUeogQEx2ym5pQSpAA8NTRJmT5_4096pNH7g3O9nNw/edit#heading=h.gk2l1k6usicv">在审阅 15 中查看</a></div></details></section><section data-book="16"><h3>审阅 16 · 火、燃料与火坑</h3><details id="change-补5"><summary><small>补5</small>燃料与猫玩具的分类列表 · 列表缺行，修法待验证</summary><div class="inside"><div class="label">当前</div><div class="diff"><del>《燃料》和《猫玩具》各</del>列出 <del>7</del> 种<del>万圣节</del>装饰。</div><div class="label">审阅建议</div><div class="diff"><ins>两张列表都应</ins>列出 <ins>10</ins> 种<ins>，各补上科学怪猪装饰、鱼人木乃伊装饰和吸血兔</ins>装饰。</div><p>三件装饰已有对应分类。限定来源页可查到全部 10 种，加上共享分类查询的反向子对象条件就只剩 7 种。缺行已复现，调整共享查询对其他列表的影响仍待验证。</p><a href="https://docs.google.com/document/d/1hDXiZ1rEeXReRrtgFmNPCXUtM3ISfgpvPLos549qaMA/edit#heading=h.hl7sxagtu2pt">在审阅 16 中查看</a></div></details><details id="change-973"><summary><small>973</small>火</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* [[沃姆伍德]]所受火焰伤害为 1.25 倍，燃烧持续 4.3 秒。
+* <del>{{Tooltip|</del>下列生物<del>|[[树精守卫]]、[[桦栗果精]]、[[食人花]]、[[眼球草]]、活[[曼德拉草]]、[[蝴蝶]]、[[月蛾]]、[[草壁虎]]、[[胡萝卜鼠]]、[[草鳄鱼]]、[[球状光虫]]、[[蘑菇地精]]、[[果蝇王]]、[[果蝇]]、[[友好果蝇]]、[[海草]]、[[蔷薇狼]]、[[致命亮茄]]及其[[钻地藤蔓]]的头部。}}</del>所受火焰伤害同样为 1.25 倍。&lt;!--PLANTMOB_FIRE_DAMAGE_SCALE并非所有植物的共同属性；钻地藤蔓弱节按自身默认1倍将扣血传给头部，头部不再次应用1.25倍率。各生物燃烧时长不同，不能统一套用沃姆伍德的4.3秒。--&gt;</div><div class="label">复核后</div><div class="diff">* [[沃姆伍德]]所受火焰伤害为 1.25 倍，燃烧持续 4.3 秒。
+* 下列生物所受火焰伤害同样为 1.25 倍。<ins>
+{{Columns|&lt;ul&gt;&lt;li&gt;[[树精守卫]]&lt;/li&gt;&lt;li&gt;[[桦栗果精]]&lt;/li&gt;&lt;li&gt;[[食人花]]&lt;/li&gt;&lt;li&gt;[[眼球草]]&lt;/li&gt;&lt;li&gt;活[[曼德拉草]]&lt;/li&gt;&lt;li&gt;[[蝴蝶]]&lt;/li&gt;&lt;li&gt;[[月蛾]]&lt;/li&gt;&lt;li&gt;[[草壁虎]]&lt;/li&gt;&lt;li&gt;[[胡萝卜鼠]]&lt;/li&gt;&lt;li&gt;[[草鳄鱼]]&lt;/li&gt;&lt;li&gt;[[球状光虫]]&lt;/li&gt;&lt;li&gt;[[蘑菇地精]]&lt;/li&gt;&lt;li&gt;[[果蝇王]]&lt;/li&gt;&lt;li&gt;[[果蝇]]&lt;/li&gt;&lt;li&gt;[[友好果蝇]]&lt;/li&gt;&lt;li&gt;[[海草]]&lt;/li&gt;&lt;li&gt;[[蔷薇狼]]&lt;/li&gt;&lt;li&gt;[[致命亮茄]]&lt;/li&gt;&lt;li&gt;[[钻地藤蔓]]的头部&lt;/li&gt;&lt;/ul&gt;}}</ins>&lt;!--PLANTMOB_FIRE_DAMAGE_SCALE并非所有植物的共同属性；钻地藤蔓弱节按自身默认1倍将扣血传给头部，头部不再次应用1.25倍率。各生物燃烧时长不同，不能统一套用沃姆伍德的4.3秒。--&gt;</div><p>火焰易伤名单包含 19 个对象。使用已有分栏模板，保留活曼德拉草、仅藤蔓头部等限定，方便在手机上逐项查找。</p><a href="https://docs.google.com/document/d/1hDXiZ1rEeXReRrtgFmNPCXUtM3ISfgpvPLos549qaMA/edit#heading=h.i56fs0vnkjwo">在审阅 16 中查看</a></div></details><details id="change-210"><summary><small>210</small>火/单机版</summary><div class="inside"><div class="label">上版建议</div><div class="diff">*{{ROG|+}}{{SW|+}}春季和雨季时，普通小、中、大级别燃着物的灼烧半径变为通常的约 8<del>1</del>.<del>854%</del>。</div><div class="label">复核后</div><div class="diff">*{{ROG|+}}{{SW|+}}春季和雨季时，普通小、中、大级别燃着物的灼烧半径变为通常的约 8<ins>2%&lt;!--灼烧半径的平方乘以 0</ins>.<ins>67，半径倍率为 √0.67</ins>。<ins>--&gt;。</ins></div><p>源码比较距离平方，√0.67 约为 81.85%。正文用便于理解的精度，注释保留依据。</p><a href="https://docs.google.com/document/d/1hDXiZ1rEeXReRrtgFmNPCXUtM3ISfgpvPLos549qaMA/edit#heading=h.ysf7qw2ka6y1">在审阅 16 中查看</a></div></details><details id="change-1871"><summary><small>1871</small>木炭/单机版</summary><div class="inside"><div class="label">上版建议</div><div class="diff">*烧焦的实体在结算通用掉落物时，有 40% 概率额外掉落 1 个木炭。<del>{{Tooltip|按 burnt 标签判断|例如</del>[[灰烬树]]即使未经玩家点燃，也<del>带</del>有<del>该标签，砍伐时同样参与</del>这<del>一判定；实体自行固定生成的木炭另行计算。}}</del>。烧焦{{单机版|树}}固定掉落木炭。</div><div class="label">复核后</div><div class="diff">*烧焦的实体在结算通用掉落物时，有 40% 概率额外掉落 1 个木炭。[[灰烬树]]即使未经玩家点燃，<ins>砍倒时</ins>也有这<ins>项掉落</ins>。烧焦{{单机版|树}}固定掉落木炭。</div><p>正文保留灰烬树这个会改变读者判断的实例和下文烧焦树固定掉落的区分，删除英文内部标签。</p><a href="https://docs.google.com/document/d/1hDXiZ1rEeXReRrtgFmNPCXUtM3ISfgpvPLos549qaMA/edit#heading=h.6z2fepog6zg9">在审阅 16 中查看</a></div></details></section><section data-book="17"><h3>审阅 17 · 遗迹机关与巨兽</h3><details id="change-1620"><summary><small>1620</small>克劳斯</summary><div class="inside"><div class="label">上版建议</div><div class="diff">克劳斯会指挥宝石鹿召唤法阵攻击，优先选择不同于上次、且当前可以施法的宝石鹿；另一只无法施法时，也可以再次指挥同一只。<del>{{Tooltip|</del>施法<del>顺序不固定为先红后蓝|首次选择没有按</del>宝石<del>颜色排序，后续也会受两只</del>鹿<del>的状态及附近目标影响。}}</del>。结束这次指挥后，该技能进入 6 秒的冷却。该技能在目标进入克劳斯的攻击范围时替换普通攻击释放。</div><div class="label">复核后</div><div class="diff">克劳斯会指挥宝石鹿召唤法阵攻击，优先选择不同于上次、且当前可以施法的宝石鹿；另一只无法施法时，也可以再次指挥同一只。<ins>首次</ins>施法<ins>时，两种颜色的</ins>宝石鹿<ins>都有可能被选中</ins>。结束这次指挥后，该技能进入 6 秒的冷却。该技能在目标进入克劳斯的攻击范围时替换普通攻击释放。</div><p>保留首次选择的可见结果；后续可选状态与优先级在前句已有。</p><a href="https://docs.google.com/document/d/1J0i2kzEZurOlqZqqg74SQkcoaY9yOzKc-LgNZt1Cfe8/edit#heading=h.93sr4lozfmmu">在审阅 17 中查看</a></div></details><details id="change-1644"><summary><small>1644</small>克劳斯</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* 火法阵：红宝石鹿蓄力后，在所选敌对目标附近生成最多 6 个火法阵，持续 4 秒；目标选择包括玩家，以及对克劳斯、宝石鹿或[[坎普斯]]&lt;!--deergemresistance--&gt;有仇恨的生物，冰法阵同理。法阵会将范围内低于 72 度的[[个体温度]]提高至<del> 72 度，</del>{{Tooltip|<del>不会降低更高</del>的温度<del>|具</del>有<del>自身温度上下限的目标仍受这些限值约束</del>。}}。法阵对符合条件的生物造成[[火焰伤害|灼烧伤害]]，并在连续停留约 1 秒后点燃可燃的生物。{{Tooltip| […] 术抗性或火焰免疫；离开范围会中断点燃计时。法阵本身的基础火伤为每秒 5 点，实际仍受火焰伤害倍率、起伤延迟等影响。}}。</div><div class="label">复核后</div><div class="diff">* 火法阵：红宝石鹿蓄力后，在所选敌对目标附近生成最多 6 个火法阵，持续 4 秒；目标选择包括玩家，以及对克劳斯、宝石鹿或[[坎普斯]]&lt;!--deergemresistance--&gt;有仇恨的生物，冰法阵同理。法阵会将范围内低于 72 度的[[个体温度]]提高至{{Tooltip|<ins>72 度|目标自身</ins>的温度<ins>上限仍然</ins>有<ins>效</ins>。}}。法阵对符合条件的生物造成[[火焰伤害|灼烧伤害]]，并在连续停留约 1 秒后点燃可燃的生物。{{Tooltip| […] 术抗性或火焰免疫；离开范围会中断点燃计时。法阵本身的基础火伤为每秒 5 点，实际仍受火焰伤害倍率、起伤延迟等影响。}}。</div><p>升温条件已排除更高温度的对象。令 Tooltip 补充实际温度上限，不再把条件反写一遍。</p><a href="https://docs.google.com/document/d/1J0i2kzEZurOlqZqqg74SQkcoaY9yOzKc-LgNZt1Cfe8/edit#heading=h.93sr4lozfmmu">在审阅 17 中查看</a></div></details><details id="change-1645"><summary><small>1645</small>克劳斯</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* 冰法阵：蓝宝石鹿先生成最多 6 个冰泉法阵，{{Tooltip|约 3 秒后喷发|未被打断时，从冰泉生成到喷发约为 2.9 秒；整个法阵从生成起持续 6 秒，喷发后的时间包含在内。}}。法阵会将高于 −2 度的个体温度降至 −2 度<del>，不会升高已经更低的温度</del>；还会熄灭非燃料维持的燃烧，并施加 0.4 倍的地面移速倍率。对未昏睡的玩家，{{Tooltip|催眠值低于 0.1 时增加 0.1 点|<del>不会每帧无限累加</del>催眠<del>值；具有催眠免疫时仍</del>不<del>生效</del>。地面减速与催眠造成的减速分别结算。}}。
+** 喷发前，目标未冻结且冰冻层数低于抗性的 70% 时，每帧增加 0.1  […] 性 70% 时补充少量冰冻。离开该法阵的检查范围会中断追踪，重新进入可能立即被冻结。}}。冻结会清除目标当前的战斗仇恨。</div><div class="label">复核后</div><div class="diff">* 冰法阵：蓝宝石鹿先生成最多 6 个冰泉法阵，{{Tooltip|约 3 秒后喷发|未被打断时，从冰泉生成到喷发约为 2.9 秒；整个法阵从生成起持续 6 秒，喷发后的时间包含在内。}}。法阵会将高于 −2 度的个体温度降至 −2 度；还会熄灭非燃料维持的燃烧，并施加 0.4 倍的地面移速倍率。对未昏睡的玩家，{{Tooltip|催眠值低于 0.1 时增加 0.1 点|<ins>免疫</ins>催眠<ins>的目标</ins>不<ins>受这项影响</ins>。地面减速与催眠造成的减速分别结算。}}。
+** 喷发前，目标未冻结且冰冻层数低于抗性的 70% 时，每帧增加 0.1  […] 性 70% 时补充少量冰冻。离开该法阵的检查范围会中断追踪，重新进入可能立即被冻结。}}。冻结会清除目标当前的战斗仇恨。</div><p>与火法阵以及催眠页同步，仅保留温度、低催眠值和免疫条件。</p><a href="https://docs.google.com/document/d/1J0i2kzEZurOlqZqqg74SQkcoaY9yOzKc-LgNZt1Cfe8/edit#heading=h.93sr4lozfmmu">在审阅 17 中查看</a></div></details><details id="change-1630"><summary><small>1630</small>赃物袋</summary><div class="inside"><div class="label">上版建议</div><div class="diff">而克劳斯掉落的[[麋鹿茸]]才是赃物袋真正的钥匙。使用麋鹿茸时，<del>若</del>该袋召唤的克劳斯<del>仍在场</del>，<del>则</del>无法打开<del>赃物</del>袋，<del>也</del>不会消耗<del>麋鹿茸。{{Tooltip|已经死亡但尚未消失时也不能打开|判断的是该袋关联的克劳斯实体是否仍存在；尚未召唤或已经消失时，不受这项限制。}}</del>。成功打开赃物袋后，袋子会消失并掉落 4 个[[捆绑物资]]。&lt;!--原问题：克劳斯存活时无法打开？答：该袋关联的克劳斯实体尚未移除时不能打开，失败不消耗麋鹿茸；死亡但尚未消失时同样不能打开。--&gt;前三个捆绑物资内容如下：</div><div class="label">复核后</div><div class="diff">而克劳斯掉落的[[麋鹿茸]]才是赃物袋真正的钥匙。使用麋鹿茸时，<ins>只要</ins>该袋召唤的克劳斯<ins>尚未消失</ins>，<ins>即使已经死亡，也</ins>无法打开袋<ins>子</ins>，<ins>麋鹿茸</ins>不会消耗。成功打开赃物袋后，袋子会消失并掉落 4 个[[捆绑物资]]。&lt;!--原问题：克劳斯存活时无法打开？答：该袋关联的克劳斯实体尚未移除时不能打开，失败不消耗麋鹿茸；死亡但尚未消失时同样不能打开。--&gt;前三个捆绑物资内容如下：</div><p>死亡和消失之间的差别是开袋的真实边界，直接并入正文。</p><a href="https://docs.google.com/document/d/1J0i2kzEZurOlqZqqg74SQkcoaY9yOzKc-LgNZt1Cfe8/edit#heading=h.s5q8yq98xnba">在审阅 17 中查看</a></div></details><details id="change-1533"><summary><small>1533</small>破绽放大机</summary><div class="inside"><div class="label">上版建议</div><div class="diff">破绽放大机的基础奔跑速度由当前跟随对象的植入物决定：植入[[暗影心房]]时为 7.5，植入[[附身暗影心房]]时为 9。<del>{{Tooltip|跟随</del>较快的玩家时<del>可</del>进一步加速<del>|追赶速度还受玩家速度和双方距离影响；不是制作时固定为 7.5 或 9</del>。<del>}}</del></div><div class="label">复核后</div><div class="diff">破绽放大机的基础奔跑速度由当前跟随对象的植入物决定：植入[[暗影心房]]时为 7.5，植入[[附身暗影心房]]时为 9。<ins>追赶</ins>较快的玩家时<ins>，还会随玩家的速度和双方的距离</ins>进一步加速。</div><p>当前跟随对象已在首句说明，不再反驳先前制作时锁定的旧写法。</p><a href="https://docs.google.com/document/d/1J0i2kzEZurOlqZqqg74SQkcoaY9yOzKc-LgNZt1Cfe8/edit#heading=h.qz3r41ghxpyr">在审阅 17 中查看</a></div></details><details id="change-1841"><summary><small>1841</small>枯萎洞穴巨虫</summary><div class="inside"><div class="label">上版建议</div><div class="diff">枯萎洞穴巨虫吞食会被彻底消化的小型生物后，每只生物会使尾部排出 2 只[[绝望螨]]（狂暴后为 3 只），代替普通形态产生的[[粪肥]]；绝望螨会以枯萎洞穴巨虫的当前目标为攻击目标。<del>{{Tooltip|触发范围|角色</del>和哈奇会被排出，不<del>属于此类；普通物品和食物也不产</del>生<del>这项排泄物</del>。<del>}}</del></div><div class="label">复核后</div><div class="diff">枯萎洞穴巨虫吞食会被彻底消化的小型生物后，每只生物会使尾部排出 2 只[[绝望螨]]（狂暴后为 3 只），代替普通形态产生的[[粪肥]]；绝望螨会以枯萎洞穴巨虫的当前目标为攻击目标。<ins>玩家</ins>和<ins>[[</ins>哈奇<ins>]]</ins>会被<ins>活着</ins>排出，<ins>因此</ins>不<ins>会</ins>生<ins>成绝望螨</ins>。</div><p>保留活体排出与消化的区别，正文已限定小型生物，无须再举普通食物反例。</p><a href="https://docs.google.com/document/d/1J0i2kzEZurOlqZqqg74SQkcoaY9yOzKc-LgNZt1Cfe8/edit#heading=h.qwb8j9kji79c">在审阅 17 中查看</a></div></details></section><section data-book="18"><h3>审阅 18 · 理智、梦魇与天体生物</h3><details id="change-补4"><summary><small>补4</small>实体的默认标签 · 数据建议</summary><div class="inside"><div class="label">当前</div><div class="diff"><del>这</del> <del>1</del>2 <del>个实体的数据页共缺少以下</del> <del>1</del>4 <del>个字段。</del></div><div class="label">审阅建议</div><div class="diff"><ins>alterguardian_phase1　brightmareboss</ins> <ins>= true
+alterguardian_phase</ins>2<ins>　brightmareboss</ins> <ins>=</ins> <ins>true
+alterguardian_phase3　brightmareboss = true
+alterguardian_phase</ins>4<ins>_lunarrift　brightmareboss</ins> <ins>= true
+bearger_sinkhole　toughworker = true
+bomb_lunarplant　toughworker = true
+daywalker_sinkhole　toughworker = true
+shadowthrall_centipede_body　toughworker = true
+shadowthrall_centipede_head　toughworker = true
+charlie_boss　shadowboss = true，toughworker = true
+charliearena_spike　toughworker = true
+shrouden　shadowboss = true，toughworker = true</ins></div><p>在联机版 763928 中核对实体初始化后的默认状态和维基导出结果。仅在召唤、变身或特定技能下出现的标签另行处理。</p><a href="https://docs.google.com/document/d/1-4Jo4Caz1ZjgX0rPqZfTarWvH3wvRwJTJ766WsrT9pY/edit#heading=h.8ylo25dk69zf">在审阅 18 中查看</a></div></details><details id="change-277"><summary><small>277</small>敌意虚影</summary><div class="inside"><div class="label">上版建议</div><div class="diff">敌意虚影没有攻击目标时，<del>每秒</del>尝试<del>仇恨其</del>绑定的玩家。受到绑定玩家以外的实体攻击时，它也可短暂将攻击者作为目标，随后重新寻找绑定的玩家。
+
+绑定的玩家使用[[蜗壳 […] 100 点物理伤害和 10 点位面伤害，提高 10 {{启蒙值}}，并附加 0.5 层[[催眠]]，催眠时间为 1 秒。</div><div class="label">复核后</div><div class="diff">敌意虚影没有攻击目标时，<ins>会</ins>尝试<ins>攻击与它</ins>绑定的玩家。受到绑定玩家以外的实体攻击时，它也可短暂将攻击者作为目标，随后重新寻找绑定的玩家。
+
+绑定的玩家使用[[蜗壳 […] 100 点物理伤害和 10 点位面伤害，提高 10 {{启蒙值}}，并附加 0.5 层[[催眠]]，催眠时间为 1 秒。</div><p>轮询间隔没有带来需要专门说明的操作差异。与后文缩壳清仇恨、保护期间不可重新选中和解除保护后的行为分开说明。</p><a href="https://docs.google.com/document/d/1-4Jo4Caz1ZjgX0rPqZfTarWvH3wvRwJTJ766WsrT9pY/edit#heading=h.52eji2iru010">在审阅 18 中查看</a></div></details><details id="change-935"><summary><small>935</small>爬行恐惧/单机版</summary><div class="inside"><div class="label">上版建议</div><div class="diff">未处于强制疯狂时，游戏每隔 10 ~ 20 秒调整一次{{Tooltip|目标数量|游戏计划维持的理智怪兽数量；击杀怪兽 […] 6%
+|64%
+|-
+|2
+|&#x27;&#x27;&#x27;-&#x27;&#x27;&#x27;
+|20%
+|80%
+|}
+
+当目标数超过对应上限时，每次检查将其减少 1。目标为 1、理智值不高于 10% 时，先按 20% 判定增加，<del>失败</del>后再按 20% 判定减少，<del>所以单次</del>实际减少概率为 16%。
+
+</div><div class="label">复核后</div><div class="diff">未处于强制疯狂时，游戏每隔 10 ~ 20 秒调整一次{{Tooltip|目标数量|游戏计划维持的理智怪兽数量；击杀怪兽 […] 6%
+|64%
+|-
+|2
+|&#x27;&#x27;&#x27;-&#x27;&#x27;&#x27;
+|20%
+|80%
+|}
+
+当目标数超过对应上限时，每次检查将其减少 1。<ins>&lt;!--</ins>目标<ins>数</ins>为 1、理智值不高于 10% 时，先按 20% 判定增加，<ins>未增加</ins>后再按 20% 判定减少，实际减少概率为 <ins>0.8 × 0.2 = </ins>16%。<ins>--&gt;</ins>
+
+</div><p>表中已给最终概率，与理智值单机页使用相同的维护注释。</p><a href="https://docs.google.com/document/d/1-4Jo4Caz1ZjgX0rPqZfTarWvH3wvRwJTJ766WsrT9pY/edit#heading=h.tk5nv0od1kqi">在审阅 18 中查看</a></div></details><details id="change-936"><summary><small>936</small>爬行恐惧/单机版</summary><div class="inside"><div class="label">上版建议</div><div class="diff">装备{{单机版|梦魇护符}}后，进入强制疯狂，生成时按 0 理智值选取怪兽。目标数量每 5 秒调整一次：不超过 5 时，有 70% 概率增加 1、12% 概率减少 1、18% 概率不变；超过 5 时必定减少 1。<del>{{Tooltip|减少概率|2=</del>先按70%判定增加，<del>只有</del>增加<del>失败</del>后<del>才</del>按40%判定减少，<del>所以每次检查实际</del>减少<del>的</del>概率为30%×40%=12%。<del>}}</del>
+
+目标为 5 时仍可能增加，因此最多能生成 6 只。持续佩戴时，正常补充间隔为 5 ~ 15 秒；穿脱护符会立即重新检查数量并尝试补充。卸下护符后不再自然生成理智怪兽的异常见[[理智值/单机版#Bug|理智值的 Bug 说明]]。
+
+</div><div class="label">复核后</div><div class="diff">装备{{单机版|梦魇护符}}后，进入强制疯狂，生成时按 0 理智值选取怪兽。目标数量每 5 秒调整一次：不超过 5 时，有 70% 概率增加 1、12% 概率减少 1、18% 概率不变；超过 5 时必定减少 1。<ins>&lt;!--</ins>先按<ins> </ins>70%<ins> </ins>判定增加，<ins>未</ins>增加后<ins>再</ins>按<ins> </ins>40%<ins> </ins>判定减少，<ins>最终</ins>减少概率为<ins> </ins>30%<ins> </ins>×<ins> </ins>40%<ins> </ins>=<ins> </ins>12%。<ins>--&gt;</ins>
+
+目标为 5 时仍可能增加，因此最多能生成 6 只。持续佩戴时，正常补充间隔为 5 ~ 15 秒；穿脱护符会立即重新检查数量并尝试补充。卸下护符后不再自然生成理智怪兽的异常见[[理智值/单机版#Bug|理智值的 Bug 说明]]。
+
+</div><p>正文已给三种最终概率，条件算法改留 HTML 注释，与单机理智值表一致。</p><a href="https://docs.google.com/document/d/1-4Jo4Caz1ZjgX0rPqZfTarWvH3wvRwJTJ766WsrT9pY/edit#heading=h.tk5nv0od1kqi">在审阅 18 中查看</a></div></details><details id="change-939"><summary><small>939</small>恐怖尖喙/单机版</summary><div class="inside"><div class="label">上版建议</div><div class="diff">装备{{单机版|梦魇护符}}后，进入强制疯狂，生成时按 0 理智值选取怪兽。目标数量每 5 秒调整一次：不超过 5 时，有 70% 概率增加 1、12% 概率减少 1、18% 概率不变；超过 5 时必定减少 1。<del>{{Tooltip|减少概率|2=</del>先按70%判定增加，<del>只有</del>增加<del>失败</del>后<del>才</del>按40%判定减少，<del>所以每次检查实际</del>减少<del>的</del>概率为30%×40%=12%。<del>}}</del>
+
+目标为 5 时仍可能增加，因此最多能生成 6 只。持续佩戴时，正常补充间隔为 5 ~ 15 秒；穿脱护符会立即重新检查数量并尝试补充。卸下护符后不再自然生成理智怪兽的异常见[[理智值/单机版#Bug|理智值的 Bug 说明]]。
+
+</div><div class="label">复核后</div><div class="diff">装备{{单机版|梦魇护符}}后，进入强制疯狂，生成时按 0 理智值选取怪兽。目标数量每 5 秒调整一次：不超过 5 时，有 70% 概率增加 1、12% 概率减少 1、18% 概率不变；超过 5 时必定减少 1。<ins>&lt;!--</ins>先按<ins> </ins>70%<ins> </ins>判定增加，<ins>未</ins>增加后<ins>再</ins>按<ins> </ins>40%<ins> </ins>判定减少，<ins>最终</ins>减少概率为<ins> </ins>30%<ins> </ins>×<ins> </ins>40%<ins> </ins>=<ins> </ins>12%。<ins>--&gt;</ins>
+
+目标为 5 时仍可能增加，因此最多能生成 6 只。持续佩戴时，正常补充间隔为 5 ~ 15 秒；穿脱护符会立即重新检查数量并尝试补充。卸下护符后不再自然生成理智怪兽的异常见[[理智值/单机版#Bug|理智值的 Bug 说明]]。
+
+</div><p>正文已给三种最终概率，条件算法改留 HTML 注释，与单机理智值表一致。</p><a href="https://docs.google.com/document/d/1-4Jo4Caz1ZjgX0rPqZfTarWvH3wvRwJTJ766WsrT9pY/edit#heading=h.bkkkz6yavgc7">在审阅 18 中查看</a></div></details></section><section data-book="19"><h3>审阅 19 · 沃尔夫冈、力量与装备</h3><details id="change-1566"><summary><small>1566</small>哑铃</summary><div class="inside"><div class="label">上版建议</div><div class="diff">哑铃是沃尔夫冈的手部装备。未骑乘时，装备后右键哑铃可开始连续举重，再次右键停止。每完成一次举重，消耗 0.8 点耐久，<del>并</del>增加 3<del>（弱小时）/3（普通时）/</del>1.5<del>（强壮时）力量值</del>。<del>主动</del>停止或<del>中途</del>被打断时，<del>尚</del>未完成的<del>一</del>次举重不<del>结算收益和</del>耐久。
+
+举重会在力量值达到 100<del> </del>或哑铃耐久耗尽后停止。<del>{{Tooltip|不能通过哑铃突破 100 点力量值|已满力量值时仍可开始举重，但第一次循环结束后便停止，仍会扣除耐久。}}</del>
+
+下文的耐久消耗均以耐久点计；热铃的总耐久为 150 点，其余哑铃为 100 点。手持任意哑铃并保持移动<del>状态</del>时，沃尔夫冈的力量值不会自然下降，骑乘时也适用。<del>{{Tooltip|按移动动作状态判定|游戏不直接检查玩家位置变化；每次触发都会把自然下降推迟 2 秒。}}</del></div><div class="label">复核后</div><div class="diff">哑铃是沃尔夫冈的手部装备。未骑乘时，装备后右键哑铃可开始连续举重，再次右键停止。每完成一次举重，消耗 0.8 点耐久，<ins>弱小或普通状态</ins>增加 3<ins> 点力量值，强壮状态增加 </ins>1.5<ins> 点</ins>。<ins>中途</ins>停止或被打断时，未完成的<ins>那</ins>次举重不<ins>会增加力量值，也不消耗</ins>耐久。
+
+举重会在<ins>{{Tooltip|</ins>力量值达到 100<ins>|力量值已满时仍可开始举重，但完成一次后就会停止，并照常扣除耐久。}}</ins>或哑铃耐久耗尽后停止。
+
+下文的耐久消耗均以耐久点计；热铃的总耐久为 150 点，其余哑铃为 100 点。手持任意哑铃并保持移动时，沃尔夫冈的力量值不会自然下降，骑乘时也适用。</div><p>逐次给出力量值，说明满力量值仍耗损耐久的实际例外。移动时的内部状态检查已留在证据中。</p><a href="https://docs.google.com/document/d/1bmIl76XFjg3LvADUOa4wvMmcUN0T1QrPh1h3D3v7liI/edit#heading=h.lgqmophdfe3g">在审阅 19 中查看</a></div></details><details id="change-1567"><summary><small>1567</small>哑铃</summary><div class="inside"><div class="label">上版建议</div><div class="diff">连续举重时，<del>每次循环在</del>弱小、普通和强壮状态下分别持续 33 {{解释|帧}}（1.1 秒）、23 帧（约 0.767 秒）和 26 帧（约 0.867 秒）。<del>{{Tooltip|不含开始、结束和形态变化动画|形态变化后会重新播放举重的开始动画，因此不能将总举重时间一律按循环时长累加。}}</del></div><div class="label">复核后</div><div class="diff">连续举重时，弱小、普通和强壮状态下<ins>的{{Tooltip|每次举重|只计重复举重动作。开始、停止和切换形态的动画另计。}}</ins>分别持续 33 {{解释|帧}}（1.1 秒）、23 帧（约 0.767 秒）和 26 帧（约 0.867 秒）。</div><p>把起手和形态切换的有效计时边界写入完整句子。</p><a href="https://docs.google.com/document/d/1bmIl76XFjg3LvADUOa4wvMmcUN0T1QrPh1h3D3v7liI/edit#heading=h.lgqmophdfe3g">在审阅 19 中查看</a></div></details><details id="change-1568"><summary><small>1568</small>哑铃</summary><div class="inside"><div class="label">上版建议</div><div class="diff">哑铃也可用于近战攻击，每次消耗 2 倍基础耐久（普通哑铃为 1.6 点）<del>，并提供相当于该哑铃一次举重收益一半的力量值</del>。<del>{{Tooltip|这是哑铃额外提供的力量值|近战</del>命中时<del>还可以获得</del>沃尔夫冈自身的攻击收益<del>。}}</del>。未骑乘时，弱小状态使用空手攻击动作，普通和强壮状态使用通常的武器攻击动作。
+
+强壮状态下还可右键投掷哑铃，投掷范围为 8 {{解释|距离单位}}，落地后攻击周围 2 单位范围内的目标。<del>投掷会在掷出时提供一次相当于举重收益一半的力量值；{{Tooltip|无需命中目标，也不按命中数量重复增加|投掷的力量收益在</del>哑铃离手时<del>结算</del>，<del>落地范围攻击不会重复触发</del>哑铃的<del>力</del>量<del>收益。}}</del>。投掷伤害同样受沃尔夫冈的伤害倍率影响。
+
+<del>投掷</del>落地时消耗 10 倍基础耐久，<del>范围</del>攻击<del>每对</del>一个目标<del>执行一次攻击</del>，<del>还会额外</del>消耗 2 倍基础耐久。<del>{{Tooltip|例如普通哑铃命中一个目标共消耗 9.6 点耐久|落地消耗 8 点，攻击该目标再消耗 1.6 点；被目标筛选或命中判定排除的对象不计入。}}</del></div><div class="label">复核后</div><div class="diff">哑铃也可用于近战攻击，每次消耗 2 倍基础耐久（普通哑铃为 1.6 点）。命中时<ins>，除</ins>沃尔夫冈自身的攻击收益<ins>外，哑铃还会额外提供一次举重所得力量值的一半</ins>。未骑乘时，弱小状态使用空手攻击动作，普通和强壮状态使用通常的武器攻击动作。
+
+强壮状态下还可右键投掷哑铃，投掷范围为 8 {{解释|距离单位}}，落地后攻击周围 2 单位范围内的目标。哑铃离手时<ins>增加一次力量值</ins>，<ins>数值为该</ins>哑铃<ins>一次举重所得</ins>的<ins>一半，与命中数</ins>量<ins>无关</ins>。投掷伤害同样受沃尔夫冈的伤害倍率影响。
+
+<ins>哑铃</ins>落地时消耗 10 倍基础耐久，<ins>落地后每</ins>攻击一个目标，<ins>再</ins>消耗 2 倍基础耐久。</div><p>区分近战命中、离手和落地三次不同的结算时机，摘掉重复解释和占用鼠标的例题。</p><a href="https://docs.google.com/document/d/1bmIl76XFjg3LvADUOa4wvMmcUN0T1QrPh1h3D3v7liI/edit#heading=h.lgqmophdfe3g">在审阅 19 中查看</a></div></details><details id="change-1569"><summary><small>1569</small>哑铃</summary><div class="inside"><div class="label">上版建议</div><div class="diff">黄金哑铃基础耐久消耗为 0.5 点，近战及投掷的耗损规则与普通哑铃相同。每次举重增加 5<del>（弱小时）/</del>3<del>（普通时）/</del>1.5<del>（强壮时）</del>力量值；近战攻击或掷出时额外<del>提供上述</del>数值一半<del>的力量值</del>。</div><div class="label">复核后</div><div class="diff">黄金哑铃基础耐久消耗为 0.5 点，近战及投掷的耗损规则与普通哑铃相同。<ins>弱小、普通和强壮状态下</ins>每次举重<ins>分别</ins>增加 5<ins>、</ins>3<ins>、</ins>1.5<ins> 点</ins>力量值；近战攻击或掷出时额外<ins>增加相应</ins>数值<ins>的</ins>一半。</div><p>把三种状态的力量值按实际数值合并，同一数值只写一次。</p><a href="https://docs.google.com/document/d/1bmIl76XFjg3LvADUOa4wvMmcUN0T1QrPh1h3D3v7liI/edit#heading=h.lgqmophdfe3g">在审阅 19 中查看</a></div></details><details id="change-1570"><summary><small>1570</small>哑铃</summary><div class="inside"><div class="label">上版建议</div><div class="diff">大理石哑铃基础耐久消耗为 0.3 点，近战及投掷的耗损规则与普通哑铃相同。每次举重增加 5<del>（弱小时）/5（普通时）/3（强壮时）</del>力量值；近战攻击或掷出时额外<del>提供上述</del>数值一半<del>的力量值</del>。</div><div class="label">复核后</div><div class="diff">大理石哑铃基础耐久消耗为 0.3 点，近战及投掷的耗损规则与普通哑铃相同。<ins>弱小或普通状态下</ins>每次举重增加 5<ins> 点</ins>力量值<ins>，强壮状态增加 3 点</ins>；近战攻击或掷出时额外<ins>增加相应</ins>数值<ins>的</ins>一半。</div><p>相同的状态收益合写，区分不同收益时说明对应状态。</p><a href="https://docs.google.com/document/d/1bmIl76XFjg3LvADUOa4wvMmcUN0T1QrPh1h3D3v7liI/edit#heading=h.lgqmophdfe3g">在审阅 19 中查看</a></div></details><details id="change-1571"><summary><small>1571</small>哑铃</summary><div class="inside"><div class="label">上版建议</div><div class="diff">宝石哑铃基础耐久消耗为 0.2 点，近战及投掷的耗损规则与普通哑铃相同。每次举重增加 5<del>（弱小时）/5（普通时）/5（强壮时）</del>力量值<del>；</del>近战攻击或掷出时额外<del>提供上述数值一半的</del>力量值。</div><div class="label">复核后</div><div class="diff">宝石哑铃基础耐久消耗为 0.2 点，近战及投掷的耗损规则与普通哑铃相同。每次举重增加 5<ins> 点</ins>力量值<ins>，</ins>近战攻击或掷出时额外<ins>增加 2.5 点</ins>力量值。</div><p>三种状态的收益一致，直接给出举重和攻击的力量值。</p><a href="https://docs.google.com/document/d/1bmIl76XFjg3LvADUOa4wvMmcUN0T1QrPh1h3D3v7liI/edit#heading=h.lgqmophdfe3g">在审阅 19 中查看</a></div></details><details id="change-1574"><summary><small>1574</small>哑铃</summary><div class="inside"><div class="label">上版建议</div><div class="diff">热铃基础耐久消耗为 0.8 点，近战及投掷的耗损规则与普通哑铃相同。每次举重增加 3<del>（弱小时）/3（普通时）/</del>1.5<del>（强壮时）力量值</del>；近战攻击或掷出时额外<del>提供上述</del>数值一半<del>的力量值</del>。此外，从过热或过冷回到适中温度时，会损失总耐久的 12.5%（18.75 点）。<del>{{Tooltip|与暖石的冷热循环损耗规则相同|需要热铃自身经历温度变化；单纯环境温度改变引起的状态变化不一定扣除耐久。}}</del></div><div class="label">复核后</div><div class="diff">热铃基础耐久消耗为 0.8 点，近战及投掷的耗损规则与普通哑铃相同。<ins>弱小或普通状态下</ins>每次举重增加 3<ins> 点力量值，强壮状态增加 </ins>1.5<ins> 点</ins>；近战攻击或掷出时额外<ins>增加相应</ins>数值<ins>的</ins>一半。此外，<ins>热铃{{Tooltip|</ins>从过热或过冷回到适中温度<ins>|按热铃自身的温度变化计算。}}</ins>时，会损失总耐久的 12.5%（18.75 点）。</div><p>合写两种同样的收益，把冷热耐久边界附到实际触发条件。</p><a href="https://docs.google.com/document/d/1bmIl76XFjg3LvADUOa4wvMmcUN0T1QrPh1h3D3v7liI/edit#heading=h.lgqmophdfe3g">在审阅 19 中查看</a></div></details><details id="change-1572"><summary><small>1572</small>哑铃</summary><div class="inside"><div class="label">上版建议</div><div class="diff">火铃基础耐久消耗为 0.3 点，近战及投掷的耗损规则与普通哑铃相同。每次举重增加 5<del>（弱小时）/5（普通时）/5（强壮时）</del>力量值<del>；</del>近战攻击或掷出时额外<del>提供上述数值一半的</del>力量值。</div><div class="label">复核后</div><div class="diff">火铃基础耐久消耗为 0.3 点，近战及投掷的耗损规则与普通哑铃相同。每次举重增加 5<ins> 点</ins>力量值<ins>，</ins>近战攻击或掷出时额外<ins>增加 2.5 点</ins>力量值。</div><p>三种状态的收益一致，直接给出举重和攻击的力量值。</p><a href="https://docs.google.com/document/d/1bmIl76XFjg3LvADUOa4wvMmcUN0T1QrPh1h3D3v7liI/edit#heading=h.lgqmophdfe3g">在审阅 19 中查看</a></div></details><details id="change-1573"><summary><small>1573</small>哑铃</summary><div class="inside"><div class="label">上版建议</div><div class="diff">冰铃基础耐久消耗为 0.3 点，近战及投掷的耗损规则与普通哑铃相同。每次举重增加 5<del>（弱小时）/5（普通时）/5（强壮时）</del>力量值<del>；</del>近战攻击或掷出时额外<del>提供上述数值一半的</del>力量值。</div><div class="label">复核后</div><div class="diff">冰铃基础耐久消耗为 0.3 点，近战及投掷的耗损规则与普通哑铃相同。每次举重增加 5<ins> 点</ins>力量值<ins>，</ins>近战攻击或掷出时额外<ins>增加 2.5 点</ins>力量值。</div><p>三种状态的收益一致，直接给出举重和攻击的力量值。</p><a href="https://docs.google.com/document/d/1bmIl76XFjg3LvADUOa4wvMmcUN0T1QrPh1h3D3v7liI/edit#heading=h.lgqmophdfe3g">在审阅 19 中查看</a></div></details><details id="change-1575"><summary><small>1575</small>哑铃</summary><div class="inside"><div class="label">上版建议</div><div class="diff">冰铃<del>投掷后</del>会对<del>落地点</del> 2 {{解释|距离单位}}内<del>符合条件的目标施加 2 层冰冻效果。</del>{{Tooltip|投掷者自己也<del>可以被冰冻|只要能够被冻结，投掷者本人以及通过投掷目标筛选的对象均可</del>受到<del>冰冻；不要求物理攻击实际命中</del>。<del>}}</del></div><div class="label">复核后</div><div class="diff">冰铃<ins>落地时，</ins>会对<ins>周围</ins> 2 {{解释|距离单位}}内{{Tooltip|<ins>可被冻结的攻击目标|施加冰冻不要求攻击实际造成伤害。}}施加 2 层冰冻。</ins>投掷者自己也<ins>会</ins>受到<ins>这一效果</ins>。</div><p>提示明确投掷者也受冻，正文避免先空称“符合条件”。</p><a href="https://docs.google.com/document/d/1bmIl76XFjg3LvADUOa4wvMmcUN0T1QrPh1h3D3v7liI/edit#heading=h.lgqmophdfe3g">在审阅 19 中查看</a></div></details><details id="change-1907"><summary><small>1907</small>可恐慌</summary><div class="inside"><div class="label">上版建议</div><div class="diff">&#x27;&#x27;&#x27;可恐慌&#x27;&#x27;&#x27;是[[饥荒：联机版]]中可以受到作祟恐慌效果影响的一类实体&lt;!--定义对应 hauntable.pan […] 续时间及其他效果见对应实体页面。[[惊心独白]]和[[暗影陷阱]]等能力也能对符合各自目标条件的可恐慌实体施加恐慌。
+
+<del>通过</del>这些能力<del>施加</del>恐慌<del>时，若目标已经处于恐慌中，剩余</del>时间<del>取原剩余时间与本次持续时间中的较大值</del>。{{Tooltip|作祟<del>的</del>计时<del>方式可能不同</del>|<del>通用作祟恐慌回调会直接把</del>剩余时间<del>设</del>为本次作祟的<del>持续</del>时间<del>；不</del>能<del>将技能的延长规则套用于所有作祟</del>。}}<del>。</del>
+
+[[巨兽恐慌]]使用另一套目标判定和计时规则，具体见对应页面。
+
+==所属实体==</div><div class="label">复核后</div><div class="diff">&#x27;&#x27;&#x27;可恐慌&#x27;&#x27;&#x27;是[[饥荒：联机版]]中可以受到作祟恐慌效果影响的一类实体&lt;!--定义对应 hauntable.pan […] 续时间及其他效果见对应实体页面。[[惊心独白]]和[[暗影陷阱]]等能力也能对符合各自目标条件的可恐慌实体施加恐慌。
+
+<ins>目标已处于恐慌时，</ins>这些能力<ins>只会延长</ins>恐慌<ins>或使其按原定</ins>时间<ins>结束</ins>。{{Tooltip|作祟<ins>通常会重新</ins>计时<ins>。</ins>|剩余时间<ins>变</ins>为本次作祟<ins>施加</ins>的<ins>恐慌</ins>时间<ins>，因此也可</ins>能<ins>缩短</ins>。}}
+
+[[巨兽恐慌]]使用另一套目标判定和计时规则，具体见对应页面。
+
+==所属实体==</div><p>技能对恐慌计时的影响可直接从结束时间解释，作祟行为不应以“回调”解释。</p><a href="https://docs.google.com/document/d/1bmIl76XFjg3LvADUOa4wvMmcUN0T1QrPh1h3D3v7liI/edit#heading=h.j6xl6fur7yl4">在审阅 19 中查看</a></div></details></section><section data-book="20"><h3>审阅 20 · 种植、采集与巢穴</h3><details id="change-1481"><summary><small>1481</small>风滚草</summary><div class="inside"><div class="label">上版建议</div><div class="diff"><del>玩家</del>采集一棵风滚草<del>，</del>可<del>以</del>获得 3 个随机物品<del>。每个物品都是</del>独立<del>生成的</del>，<del>因此玩家有</del>可<del>能从一个风滚草中获得几个相同的物品</del>。
+
+[[万圣夜]]期间，采集风滚草还有 10% <del>的基础</del>概率额外获得 1 个[[万圣节装饰品]]；采集者的正[[幸运值]]会提高这项概率，不影响上述 3 个物品的抽取。</div><div class="label">复核后</div><div class="diff">采集一棵风滚草可获得 3 个随机物品<ins>，各自</ins>独立<ins>抽取</ins>，可<ins>以重复</ins>。
+
+[[万圣夜]]期间，采集风滚草还有 <ins>{{幸运影响|</ins>10% 概率<ins>}}</ins>额外获得 1 个[[万圣节装饰品]]；采集者的正[[幸运值]]会提高这项概率，不影响上述 3 个物品的抽取。</div><p>核实幸运影响的是活动额外掉落，在该分支的概率使用现有幸运标识。</p><a href="https://docs.google.com/document/d/1jOGdRGBjV2Xuhr6hBfEUvaNplfBy_l5hrg6p7WDQ3DA/edit#heading=h.ry5ygfgf5uhr">在审阅 20 中查看</a></div></details><details id="change-1463"><summary><small>1463</small>农田杂物</summary><div class="inside"><div class="label">上版建议</div><div class="diff">农田杂物可被[[铲子]]挖掘，每个<del>至多</del>掉落 1 个物品。基础掉落概率分别为：[[树枝]] 10%、[[石头]] 6.25%、[[燧石]] 5%、[[硝石]] 2.5%、[[金块]] 1.25%，其余 75% 不掉落物品。挖掘者的[[幸运值#战利品掉落|幸运值]]为正时，各<del>项掉落概率按战利</del>品<del>掉落公式提高；为 0 或负数时保持基础概率</del>。</div><div class="label">复核后</div><div class="diff">农田杂物可被[[铲子]]挖掘，每个<ins>有 {{幸运影响|25% 概率}}</ins>掉落 1 个物品。<ins>各物品的</ins>基础掉落概率分别为：[[树枝]] 10%、[[石头]] 6.25%、[[燧石]] 5%、[[硝石]] 2.5%、[[金块]] 1.25%，其余 75% 不掉落物品。挖掘者的[[幸运值#战利品掉落|幸运值]]为正时<ins>会提高掉落物品的概率</ins>，各<ins>种物</ins>品<ins>之间的相对比例不变</ins>。</div><p>将幸运作用的 25% 是否掉落判定与随后五选一的结果概率分开，保持全部结果的最终基础概率。</p><a href="https://docs.google.com/document/d/1jOGdRGBjV2Xuhr6hBfEUvaNplfBy_l5hrg6p7WDQ3DA/edit#heading=h.n75ihqnz4rf9">在审阅 20 中查看</a></div></details><details id="change-1462"><summary><small>1462</small>种子包</summary><div class="inside"><div class="label">上版建议</div><div class="diff">&#x27;&#x27;&#x27;种子包（{{en|Seed Clusters}}）&#x27;&#x27;&#x27;是[[饥荒：联机版]]{{DST}}中的一个{{分类|可制作}}{{分类|物品}}，需要在[[盛夏鸦年华]]活动的[[奖品摊位]]附近购买。种子包打开后固定获得 4 个{{Pic|32|id=corn_seeds}}[[玉米种子]]，另有 10% <del>的基础</del>概率额外获得 1 个。开启者的[[幸运值#战利品掉落|幸运值]]为正时，这一概率按战利品掉落公式提高；为 0 或负数时仍为 10%。</div><div class="label">复核后</div><div class="diff">&#x27;&#x27;&#x27;种子包（{{en|Seed Clusters}}）&#x27;&#x27;&#x27;是[[饥荒：联机版]]{{DST}}中的一个{{分类|可制作}}{{分类|物品}}，需要在[[盛夏鸦年华]]活动的[[奖品摊位]]附近购买。种子包打开后固定获得 4 个{{Pic|32|id=corn_seeds}}[[玉米种子]]，另有 <ins>{{幸运影响|</ins>10% 概率<ins>}}</ins>额外获得 1 个。开启者的[[幸运值#战利品掉落|幸运值]]为正时，这一概率按战利品掉落公式提高；为 0 或负数时仍为 10%。</div><p>第五粒种子单独判定。给该概率使用已验证的幸运标识，保留实际开启者和正幸运边界。</p><a href="https://docs.google.com/document/d/1jOGdRGBjV2Xuhr6hBfEUvaNplfBy_l5hrg6p7WDQ3DA/edit#heading=h.iz0cfs4fqkn">在审阅 20 中查看</a></div></details></section><section data-book="21"><h3>审阅 21 · 季节、腐烂与世界</h3><details id="change-1700"><summary><small>1700</small>夏季</summary><div class="inside"><div class="label">上版建议</div><div class="diff">当&lt;!--ShouldActivateWildfires--&gt;处于夏季的[[白天]]、[[世界温度]]高于 80 度且<del>{{Tooltip|</del>[[世界湿度]]为 0<del>|</del>地面<del>还必须没有</del>积雪<del>；这些条件通常在夏季中期满足。}}</del>时，世界每 45 秒为每个处于[[森林世界]]的{{Tooltip|玩家|不包括处于[[沙尘暴]]中的玩家。}}进行一次野火判定。默认世界规则下，判定有 {{幸运影响|20% 概率|id=luck1}}通过；通过后尝试从玩家周围 25 {{解释|距离单位}}内选取一个{{Tooltip|可成为野火起点的[[可燃物]]<del>|</del>不会选中玩家、[[友好生物]]、已经燃烧或烧毁的物体、被收纳或无法点击的实体，以及受到野火保护的物体。}}，优先选取[[食人花]]。</div><div class="label">复核后</div><div class="diff">当&lt;!--ShouldActivateWildfires--&gt;处于夏季的[[白天]]、[[世界温度]]高于 80 度且[[世界湿度]]为 0<ins>、</ins>地面<ins>无</ins>积雪时，世界每 45 秒为每个处于[[森林世界]]的{{Tooltip|玩家|不包括处于[[沙尘暴]]中的玩家。}}进行一次野火判定。默认世界规则下，判定有 {{幸运影响|20% 概率|id=luck1}}通过；通过后尝试从玩家周围 25 {{解释|距离单位}}内选取一个{{Tooltip|可成为野火起点的<ins>物体|目标须为</ins>[[可燃物]]<ins>。</ins>不会选中玩家、[[友好生物]]、已经燃烧或烧毁的物体、被收纳或无法点击的实体，以及受到野火保护的物体。}}，优先选取[[食人花]]。</div><p>把世界湿度、可燃物的跳转与提示分开，同时保留无积雪和防护等条件。</p><a href="https://docs.google.com/document/d/15tsiq7oLeV61HlGbS-VSD_idBzEtkZmTvyxlplFAHlU/edit#heading=h.3s3i26v8qxhn">在审阅 21 中查看</a></div></details><details id="change-1880"><summary><small>1880</small>洞穴世界/单机版</summary><div class="inside"><div class="label">上版建议</div><div class="diff">{{ROG|-}}洞穴世界<del>使用{{Tooltip|专用</del>的<del>洞穴</del>季节<del>|代码为 SEASONS.CAVES；它</del>不<del>参与</del>地表的夏冬<del>轮</del>替<del>，季节管理器也不更新正常的降雨与季节温度</del>变化<del>。}}，不会随地表在夏季和冬季之间切换</del>。{{ROG|+}}洞穴世界的季节与[[生存模式世界]]一致。位于洞穴世界时，HUD 上的时钟会消失。</div><div class="label">复核后</div><div class="diff">{{ROG|-}}洞穴世界<ins>有独立</ins>的季节<ins>，降雨和季节温度</ins>不<ins>随</ins>地表的夏冬<ins>交</ins>替<ins>而</ins>变化。{{ROG|+}}洞穴世界的季节与[[生存模式世界]]一致。位于洞穴世界时，HUD 上的时钟会消失。</div><p>用玩家能观察的夏冬、降雨和温度说明原版洞穴季节，把枚举名留在源码。</p><a href="https://docs.google.com/document/d/15tsiq7oLeV61HlGbS-VSD_idBzEtkZmTvyxlplFAHlU/edit#heading=h.irepcjig4vj1">在审阅 21 中查看</a></div></details><details id="change-1916"><summary><small>1916</small>麦斯威尔灯</summary><div class="inside"><div class="label">上版建议</div><div class="diff">自然生成于[[冒险模式]]的[[暗无天日（冒险模式）|第 5 章]]和[[将死|尾声]]。<del>既有单座感应灯，也有横向、纵向排列的双灯和四角排列的四灯组。{{Tooltip|生成方式|</del>第 5 章<del>生成</del>单座感应灯，复活祭坛布景中也有单<del>座感应</del>灯<del>；</del>尾声的<del>固定布景同时放置单</del>座<del>感应</del>灯<del>和三种</del>灯组。<del>横向、纵向灯组各生成 2 座灯，四角灯组生成 4 座灯。}}。</del></div><div class="label">复核后</div><div class="diff">自然生成于[[冒险模式]]的[[暗无天日（冒险模式）|第 5 章]]和[[将死|尾声]]。第 5 章<ins>有</ins>单座感应灯，复活祭坛布景中也有单灯<ins>。</ins>尾声<ins>除单灯外，还有横向或纵向排列</ins>的<ins>双灯，以及四角各有一</ins>座灯<ins>的四</ins>灯组。</div><p>按章节直接列单灯和灯组的实际落点，去掉“生成方式”标签及重复计数。</p><a href="https://docs.google.com/document/d/15tsiq7oLeV61HlGbS-VSD_idBzEtkZmTvyxlplFAHlU/edit#heading=h.y2lf8xh4u3yt">在审阅 21 中查看</a></div></details><details id="change-1917"><summary><small>1917</small>麦斯威尔灯</summary><div class="inside"><div class="label">上版建议</div><div class="diff">麦斯威尔灯不需要添加燃料。单座感应灯在玩家进入 17 {{解释|距离单位}}范围内时亮起，离开 27 单位范围时熄灭；灯组则在玩家进入组中心 6 单位范围内时一起亮起，离开组中心 8 单位范围时一起熄灭。<del>{{Tooltip|灯组的距离基准|距离以控制整个灯组的生成点为中心，而不是以每一座灯的位置为中心。}}。</del></div><div class="label">复核后</div><div class="diff">麦斯威尔灯不需要添加燃料。单座感应灯在玩家进入 17 {{解释|距离单位}}范围内时亮起，离开 27 单位范围时熄灭；灯组则在玩家进入组中心 6 单位范围内时一起亮起，离开组中心 8 单位范围时一起熄灭。</div><p>正文已两次指明灯组中心，去掉重复解释同一距离的提示。</p><a href="https://docs.google.com/document/d/15tsiq7oLeV61HlGbS-VSD_idBzEtkZmTvyxlplFAHlU/edit#heading=h.y2lf8xh4u3yt">在审阅 21 中查看</a></div></details></section><section data-book="22"><h3>审阅 22 · 角色、装备与耐久</h3><details id="change-1889"><summary><small>1889</small>湿透的猴子</summary><div class="inside"><div class="label">上版建议</div><div class="diff"><del>湿透的猴子自然生成在</del>[[海难]]世界的浅海中，躺在一块漂浮的木筏残骸上<del>，每个世界设置 1 个生成位置</del>。<del>{{Tooltip|只有尚未解锁[[威尔伯]]的玩家才会生成湿透的猴子|世界生成的是专用标记，载入该标记时会读取玩家档案；若已解锁威尔伯，标记直接移除，不生成湿透的猴子。}}。</del></div><div class="label">复核后</div><div class="diff"><ins>每个</ins>[[海难]]世界的浅海中<ins>都有 1 个生成位置。若玩家尚未解锁[[威尔伯]]，便会在那里遇到湿透的猴子</ins>，躺在一块漂浮的木筏残骸上。</div><p>以实际解锁状态说明生成条件，删掉会与浮层碰撞的链接和重复的内部标记说明。</p><a href="https://docs.google.com/document/d/1Q4JDH4px3fZ_iDJUv-ce9_155zGaERWP20AUXvdRgD8/edit#heading=h.zc3scgx291hh">在审阅 22 中查看</a></div></details></section><section data-book="23"><h3>审阅 23 · 种群、尸体与动物</h3><details id="change-1209"><summary><small>1209</small>高脚鸟/单机版</summary><div class="inside"><div class="label">上版建议</div><div class="diff">高脚鸟在<del>[[高脚鸟巢/</del>单机版|高脚鸟巢<del>]]</del>的下蛋倒计时结束后，可以回巢产下{{单机版|高脚鸟蛋}}，具体条件见鸟巢页面。偷取高脚鸟的蛋之后，高脚鸟会追逐玩家 256 距离单位才会罢休。没有所属巢的高脚鸟会筑一个新巢，但是只能筑在{{单机版|岩石地块}}、{{单机版|岩浆地块}}、{{单机版|泥土地块}}。</div><div class="label">复核后</div><div class="diff">高脚鸟在<ins>{{</ins>单机版|高脚鸟巢<ins>}}</ins>的下蛋倒计时结束后，可以回巢产下{{单机版|高脚鸟蛋}}，具体条件见鸟巢页面。偷取高脚鸟的蛋之后，高脚鸟会追逐玩家 256 距离单位才会罢休。没有所属巢的高脚鸟会筑一个新巢，但是只能筑在{{单机版|岩石地块}}、{{单机版|岩浆地块}}、{{单机版|泥土地块}}。</div><p>高脚鸟巢有独立单机页面，按模板指南直接使用实体名称。</p><a href="https://docs.google.com/document/d/1I2nYW9r9g6s0mXltPaO17X_rP7c2VHJPx3vqQihS42I/edit#heading=h.2ylg1iov6bcy">在审阅 23 中查看</a></div></details><details id="change-1222"><summary><small>1222</small>高脚鸟/单机版</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* <del>高脚鸟巢在</del>对应的高脚鸟死亡后能重新生成成年高脚鸟<del>，详见[[高脚鸟巢/单机版|高脚鸟巢]]</del>。
+* </div><div class="label">复核后</div><div class="diff">* 对应的高脚鸟死亡后<ins>，{{单机版|高脚鸟巢}}</ins>能重新生成成年高脚鸟。
+* </div><p>同一实体使用单机版链接模板，保留下一条列表的起始符。</p><a href="https://docs.google.com/document/d/1I2nYW9r9g6s0mXltPaO17X_rP7c2VHJPx3vqQihS42I/edit#heading=h.2ylg1iov6bcy">在审阅 23 中查看</a></div></details><details id="change-1760"><summary><small>1760</small>屎壳郎</summary><div class="inside"><div class="label">上版建议</div><div class="diff">屎壳郎遇到{{单机版|猎物惊吓者}}会逃跑：<del>若对方进入</del> 3 距离单位内，<del>会优先远离至</del>超过 6 <del>距离</del>单位<del>；未触发</del>这<del>项</del>近<del>距离逃跑时</del>，<del>发现</del> 5 <del>距离</del>单位内的威胁<del>则会远离至</del>超过 10 <del>距离</del>单位。<del>{{Tooltip|两套距离判定|近距离逃跑会打断另一分支；这两种逃跑都使用奔跑，不按是否踩着粪球区分。}}</del></div><div class="label">复核后</div><div class="diff">屎壳郎遇到{{单机版|猎物惊吓者}}会逃跑：<ins>优先避开</ins> 3 <ins>{{解释|</ins>距离单位<ins>}}</ins>内<ins>的威胁</ins>，<ins>跑到相距</ins>超过 6 单位<ins>。若没有</ins>这<ins>么</ins>近<ins>的威胁</ins>，<ins>则会避开</ins> 5 单位内的威胁<ins>，跑到相距</ins>超过 10 单位。</div><p>保留两个实际生效的距离和近距离优先级，去掉解释旧维护问题的“分支”、粪球和奔跑复述。</p><a href="https://docs.google.com/document/d/1I2nYW9r9g6s0mXltPaO17X_rP7c2VHJPx3vqQihS42I/edit#heading=h.22me7jamr4wo">在审阅 23 中查看</a></div></details></section><section data-book="24"><h3>审阅 24 · 节日、舞台与赛事</h3><details id="change-1712"><summary><small>1712</small>舞台</summary><div class="inside"><div class="label">上版建议</div><div class="diff">如果想要表演特殊剧目，台上的所有玩家都需要装备舞台剧剧本所要求的角色[[戏服]]，所需的角色可以通过检查剧本获得。表演特殊剧目{{Tooltip|通常不会触发舞台冷却或生成<del>[[</del>蔷薇狼<del>]]</del>|[[附魔玩偶，舞台剧#团聚|女王与铁匠的“团聚”]]会触发舞台冷却，并生成 3 只蔷薇狼。}}<del>。</del>
+*如果只有一个玩家，但剧本要求的角色数量超过一个，可以在舞台建造[[假人]]，给予戏服来代替玩家角色进行演出。
+
+如果只有一个玩家扮成剧本所要求的角色，那么会触发该角色的独白。角色独白会触发舞台冷却，并{{Tooltip|通常生成 3 只<del>[[</del>蔷薇狼<del>]]</del>|[[我的四骑士与我，舞台剧|《我的四骑士与我》]]中的公主和骑士独白不会生成蔷薇狼。}}<del>。</del></div><div class="label">复核后</div><div class="diff">如果想要表演特殊剧目，台上的所有玩家都需要装备舞台剧剧本所要求的角色[[戏服]]，所需的角色可以通过检查剧本获得。表演特殊剧目{{Tooltip|通常不会触发舞台冷却或生成蔷薇狼<ins>。</ins>|[[附魔玩偶，舞台剧#团聚|女王与铁匠的“团聚”]]会触发舞台冷却，并生成 3 只<ins>[[</ins>蔷薇狼<ins>]]</ins>。}}
+*如果只有一个玩家，但剧本要求的角色数量超过一个，可以在舞台建造[[假人]]，给予戏服来代替玩家角色进行演出。
+
+如果只有一个玩家扮成剧本所要求的角色，那么会触发该角色的独白。角色独白会触发舞台冷却，并{{Tooltip|通常生成 3 只蔷薇狼<ins>。</ins>|[[我的四骑士与我，舞台剧|《我的四骑士与我》]]中的公主和骑士独白不会生成蔷薇狼。}}</div><p>独白与团聚的例外仍可展开，正文提示标签不再包含可点击实体链接。</p><a href="https://docs.google.com/document/d/1tCp7_dEH_HKg9przQO2MxXgKuivqkj9xf3Df6OobSDE/edit#heading=h.mtvim7cuqi5r">在审阅 24 中查看</a></div></details><details id="change-1714"><summary><small>1714</small>舞台剧/我的四骑士与我</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* 在[[发条骑士之年]]活动期间，当世界存在已供奉的[[发条骑士神龛]]时，玩家<del>靠近舞台可触发携带该剧本的[[蔷薇狼]]生成。{{Tooltip|生成条件|玩家需处于</del>舞台周围 8 {{解释|距离单位}}内，<del>且</del>舞台周围 20 <del>{{解释|距离</del>单位<del>}}</del>内既没有<del>该</del>剧本，也没有携带<del>该</del>剧本的蔷薇狼。<del>}}</del></div><div class="label">复核后</div><div class="diff">* 在[[发条骑士之年]]活动期间，当世界存在已供奉的[[发条骑士神龛]]时，玩家<ins>进入</ins>舞台周围 8 {{解释|距离单位}}内，<ins>舞台可生成一只携带该剧本的[[蔷薇狼]]，前提是</ins>舞台周围 20 单位内既没有剧本，也没有携带剧本的蔷薇狼。</div><p>生成距离直接接在操作后，另一范围置于同一个提示，去掉嵌套解释模板。</p><a href="https://docs.google.com/document/d/1tCp7_dEH_HKg9przQO2MxXgKuivqkj9xf3Df6OobSDE/edit#heading=h.qt1x929gwu7l">在审阅 24 中查看</a></div></details><details id="change-1708"><summary><small>1708</small>鸦年华树</summary><div class="inside"><div class="label">上版建议</div><div class="diff">[[盛夏鸦年华]]活动开启时，[[森林世界]]中的鸦年华树会在周围 10 {{解释|距离单位}}内没有<del>{{Tooltip|</del>[[敌对生物]]<del>|无法被选为目标或已移出场景的敌对生物不计入判定。}}</del>，且未下[[月雹]]时，{{Tooltip|陆续生成<del>[[小乌鸦]]</del>|持续处于加载范围且仍有<del>待生成</del>名额时，<del>连续两次生成尝试的间</del>隔<del>约为</del> 5 ~ 20 秒<del>；没</del>有合适的地面落点<del>时不会生成</del>。}}，直到达到对应等级的数量上限。</div><div class="label">复核后</div><div class="diff">[[盛夏鸦年华]]活动开启时，[[森林世界]]中的鸦年华树会在周围 10 {{解释|距离单位}}内没有<ins>可被选为目标的</ins>[[敌对生物]]，且未下[[月雹]]时，{{Tooltip|陆续生成|持续处于加载范围且仍有名额时，<ins>约每</ins>隔 5 ~ 20 秒<ins>尝试生成一只，须</ins>有合适的地面落点。}}<ins>[[小乌鸦]]</ins>，直到达到对应等级的数量上限。</div><p>分开实体跳转与悬浮说明，保留地面落点和加载内的出鸟间隔。</p><a href="https://docs.google.com/document/d/1tCp7_dEH_HKg9przQO2MxXgKuivqkj9xf3Df6OobSDE/edit#heading=h.hy0ggt3ju4zv">在审阅 24 中查看</a></div></details><details id="change-1709"><summary><small>1709</small>鸦年华树</summary><div class="inside"><div class="label">上版建议</div><div class="diff">* 小乌鸦飞走后，鸦年华树会在条件合适时<del>{{Tooltip|重</del>新<del>补充|飞走</del>的小乌鸦<del>会被移除，</del>树<del>会补充空缺并生成新</del>的<del>个体，不会把原有</del>小乌鸦<del>收回树内。}}。{{Tooltip|数量上限的调整|上限同时计算</del>树内待生成的名额<del>与</del>树<del>外的小乌鸦。</del>升级时补足名额<del>，</del>降级时<del>超</del>出<del>新上限</del>的小乌鸦会飞走。<del>}}</del></div><div class="label">复核后</div><div class="diff">* 小乌鸦飞走后，鸦年华树会在条件合适时<ins>生成</ins>新的小乌鸦<ins>。</ins>树<ins>外</ins>的小乌鸦<ins>和</ins>树内待生成的名额<ins>合计受数量上限限制。</ins>树升级时<ins>会</ins>补足名额<ins>；</ins>降级时<ins>，多</ins>出的小乌鸦会飞走。</div><p>直接解释飞走后的补充、升级与降级后如何改变数量；保留内外共同计数。</p><a href="https://docs.google.com/document/d/1tCp7_dEH_HKg9przQO2MxXgKuivqkj9xf3Df6OobSDE/edit#heading=h.hy0ggt3ju4zv">在审阅 24 中查看</a></div></details><details id="change-1471"><summary><small>1471</small>姜饼猪屋</summary><div class="inside"><div class="label">上版建议</div><div class="diff">锤掉未烧毁的姜饼猪屋会掉落 5 个[[饼干屑]]和 1 个[[节日欢愉]]，并有 30% <del>的基础</del>概率生成一个在地上爬行的濒死姜饼猪，同时额外掉落 1 个节日欢愉。完成拆除者的[[幸运值#战利品掉落|幸运值]]为正时，这项概率会提高。烧毁后的姜饼猪屋不掉落物品。</div><div class="label">复核后</div><div class="diff">锤掉未烧毁的姜饼猪屋会掉落 5 个[[饼干屑]]和 1 个[[节日欢愉]]，并有 <ins>{{幸运影响|</ins>30% 概率<ins>}}</ins>生成一个在地上爬行的濒死姜饼猪，同时额外掉落 1 个节日欢愉。完成拆除者的[[幸运值#战利品掉落|幸运值]]为正时，这项概率会提高。烧毁后的姜饼猪屋不掉落物品。</div><p>额外的濒死姜饼猪与节日欢愉由同一次幸运判定产生，标记只放在这一概率。</p><a href="https://docs.google.com/document/d/1tCp7_dEH_HKg9przQO2MxXgKuivqkj9xf3Df6OobSDE/edit#heading=h.l5fz4f37u4wd">在审阅 24 中查看</a></div></details><details id="change-1699"><summary><small>1699</small>浣猫之年玩具</summary><div class="inside"><div class="label">上版建议</div><div class="diff">发条鼠玩具<del>被</del>互动时，会随机<del>转</del>向<del>移动</del>，<del>并在 {{Tooltip|</del>约 2 秒<del>|移动持续 61/30 秒。}}</del>后停<del>止</del>。</div><div class="label">复核后</div><div class="diff"><ins>浣猫或小浣猫与</ins>发条鼠玩具互动时，<ins>它</ins>会<ins>边移动边</ins>随机<ins>改变方</ins>向，约 2 秒后停<ins>下</ins>。</div><p>停止在约两秒即可预测移动，精确到单帧的浮层未增加玩法信息。</p><a href="https://docs.google.com/document/d/1tCp7_dEH_HKg9przQO2MxXgKuivqkj9xf3Df6OobSDE/edit#heading=h.d0dl9h3fjzs2">在审阅 24 中查看</a></div></details></section></section><section id="directory"><h2>分册目录</h2><p><a href="https://docs.google.com/document/d/1F4VRvZv8cjr1cGHsIXRdR6-aF2i2OkGNvmtOS-xmpL4/edit">在 Google 文档中打开总目录</a></p><div class="directory"><a href="https://docs.google.com/document/d/1Lr3GhhgtKSTnNc2I6CJGCF8bpnqSehhHm1dH5zvXlj4/edit"><strong>审阅 5</strong><span>仆从、海洋与资源</span></a><a href="https://docs.google.com/document/d/1gYto-jqW9um5s8ak5sHdJEGr8Qa8SsKoZrEYRHq79Q8/edit"><strong>审阅 6</strong><span>航海与海盗</span></a><a href="https://docs.google.com/document/d/1E0zSgUkstntos6pZqyxIOa8UxYDReorSnimLvRYmpF4/edit"><strong>审阅 7</strong><span>光照、天气与地震</span></a><a href="https://docs.google.com/document/d/1C9LWgTcdPHO8PVmcAl9uRpeFk3pliGrTYYnHR_7rzYQ/edit"><strong>审阅 8</strong><span>火焰、爆炸与工具</span></a><a href="https://docs.google.com/document/d/13adfe0rNLaL6stS5QoBpDlkWiX9Fc2MSP2ecbvXRuG0/edit"><strong>审阅 9</strong><span>洞穴生物与远古遗迹</span></a><a href="https://docs.google.com/document/d/14VwKxGwifMin1QwcUN90dPvx8c-ITIsqp8wskdt8pTE/edit"><strong>审阅 10</strong><span>树木与植物</span></a><a href="https://docs.google.com/document/d/1BG4KmOBHYHczvFrQf-FnFuyRxbgpC2h4IunLpds8WNs/edit"><strong>审阅 11</strong><span>电路、机器与储存</span></a><a href="https://docs.google.com/document/d/1Ix383rHhzgqZCorcdC__6WSWQsRk30clGVDCAr3LmAo/edit"><strong>审阅 12</strong><span>鱼人、猪人与交易</span></a><a href="https://docs.google.com/document/d/1njeKidgs8S4cmgs_r0qkvq44lMcwqnCCX_9ZcXPF1yg/edit"><strong>审阅 13</strong><span>沃尔特、睡眠与战斗</span></a><a href="https://docs.google.com/document/d/1g6jk5QSg1LxHpwmGXA_ieA7yhb3PRD8pXxAo-pA8VJU/edit"><strong>审阅 14</strong><span>潮湿、降水与灭火</span></a><a href="https://docs.google.com/document/d/1QMUeogQEx2ym5pQSpAA8NTRJmT5_4096pNH7g3O9nNw/edit"><strong>审阅 15</strong><span>生物巢穴与作物</span></a><a href="https://docs.google.com/document/d/1hDXiZ1rEeXReRrtgFmNPCXUtM3ISfgpvPLos549qaMA/edit"><strong>审阅 16</strong><span>火、燃料与火坑</span></a><a href="https://docs.google.com/document/d/1J0i2kzEZurOlqZqqg74SQkcoaY9yOzKc-LgNZt1Cfe8/edit"><strong>审阅 17</strong><span>遗迹机关与巨兽</span></a><a href="https://docs.google.com/document/d/1-4Jo4Caz1ZjgX0rPqZfTarWvH3wvRwJTJ766WsrT9pY/edit"><strong>审阅 18</strong><span>理智、梦魇与天体生物</span></a><a href="https://docs.google.com/document/d/1bmIl76XFjg3LvADUOa4wvMmcUN0T1QrPh1h3D3v7liI/edit"><strong>审阅 19</strong><span>沃尔夫冈、力量与装备</span></a><a href="https://docs.google.com/document/d/1jOGdRGBjV2Xuhr6hBfEUvaNplfBy_l5hrg6p7WDQ3DA/edit"><strong>审阅 20</strong><span>种植、采集与巢穴</span></a><a href="https://docs.google.com/document/d/15tsiq7oLeV61HlGbS-VSD_idBzEtkZmTvyxlplFAHlU/edit"><strong>审阅 21</strong><span>季节、腐烂与世界</span></a><a href="https://docs.google.com/document/d/1Q4JDH4px3fZ_iDJUv-ce9_155zGaERWP20AUXvdRgD8/edit"><strong>审阅 22</strong><span>角色、装备与耐久</span></a><a href="https://docs.google.com/document/d/1I2nYW9r9g6s0mXltPaO17X_rP7c2VHJPx3vqQihS42I/edit"><strong>审阅 23</strong><span>种群、尸体与动物</span></a><a href="https://docs.google.com/document/d/1tCp7_dEH_HKg9przQO2MxXgKuivqkj9xf3Df6OobSDE/edit"><strong>审阅 24</strong><span>节日、舞台与赛事</span></a></div></section><footer><a href="#changes">回到本次改动 ↑</a></footer></main>
+<script>const filter=document.querySelector('#book');document.querySelector('#filter').hidden=false;filter.addEventListener('change',()=>{for(const group of document.querySelectorAll('[data-book]'))group.hidden=!!filter.value&&group.dataset.book!==filter.value})</script></html>
