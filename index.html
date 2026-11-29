@@ -4,6 +4,7 @@
   <meta charset="utf-8"/>
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
   <meta content="饥荒维基维护的具体改动与游戏实测结果" name="description"/>
+  <link href="images/fence_gate_hallowed_icon.png" rel="icon" type="image/png"/>
   <title>
    改动清单 · 饥荒维基维护
   </title>
@@ -175,7 +176,7 @@ figure img {
       页面改动
      </h2>
      <span>
-      4 组
+      5 组
      </span>
     </div>
     <article id="skins">
@@ -231,15 +232,15 @@ figure img {
       </figure>
      </div>
      <div class="links">
-      <a href="https://dontstarve.huijiwiki.com/wiki/文件:Fence_hallowed_icon.png">
+      <a href="https://dontstarve.huijiwiki.com/index.php?curid=78159">
        查看栅栏图标
       </a>
      </div>
     </article>
     <article id="ornaments">
      <div class="meta">
-      <span class="state wait">
-       核验中
+      <span class="state">
+       已上线
       </span>
       <span>
        万圣节装饰品
@@ -256,15 +257,21 @@ figure img {
        科学怪猪、鱼人木乃伊和吸血兔装饰的落地图改名后，部分页面失去了物品栏图标。
       </dd>
       <dt class="new">
-       拟改
+       现在
       </dt>
       <dd>
-       补齐 3 张 64×64 的物品栏图，保留三个装饰品各自的落地图。
+       为三种饰品补上独立的物品栏图，保留原有落地图。装饰品总览和对应的三个生物页面均已读回。
       </dd>
      </dl>
      <div class="links">
-      <a href="https://dontstarve.huijiwiki.com/wiki/万圣节装饰品">
-       查看装饰品
+      <a href="https://dontstarve.huijiwiki.com/index.php?oldid=222519">
+       科学怪猪图标
+      </a>
+      <a href="https://dontstarve.huijiwiki.com/index.php?oldid=222520">
+       鱼人木乃伊图标
+      </a>
+      <a href="https://dontstarve.huijiwiki.com/index.php?oldid=222521">
+       吸血兔图标
       </a>
      </div>
     </article>
@@ -330,14 +337,49 @@ figure img {
       </dd>
      </dl>
      <div class="links">
+      <a href="https://dontstarve.huijiwiki.com/index.php?diff=222525">
+       蝙蝠帽差异
+      </a>
+      <a href="https://dontstarve.huijiwiki.com/index.php?diff=222526">
+       嶙峋甲壳差异
+      </a>
       <a href="https://dontstarve.huijiwiki.com/index.php?diff=222523">
-       查看配方差异
+       配方数据
       </a>
-      <a href="https://dontstarve.huijiwiki.com/wiki/蝙蝠帽">
-       查看蝙蝠帽
+     </div>
+    </article>
+    <article id="categories">
+     <div class="meta">
+      <span class="state wait">
+       待修正
+      </span>
+      <span>
+       燃料 · 猫玩具
+      </span>
+     </div>
+     <h3>
+      在分类列表中补回三件装饰品
+     </h3>
+     <dl>
+      <dt>
+       原来
+      </dt>
+      <dd>
+       万圣节装饰品页登记了 10 项。两张分类表的查询只返回 7 项，正好少了这三件。
+      </dd>
+      <dt class="new">
+       拟改
+      </dt>
+      <dd>
+       让两张分类表也能列出科学怪猪、鱼人木乃伊和吸血兔装饰，再核对各自图标。
+      </dd>
+     </dl>
+     <div class="links">
+      <a href="https://dontstarve.huijiwiki.com/wiki/燃料">
+       查看燃料
       </a>
-      <a href="https://dontstarve.huijiwiki.com/wiki/嶙峋甲壳">
-       查看嶙峋甲壳
+      <a href="https://dontstarve.huijiwiki.com/wiki/猫玩具">
+       查看猫玩具
       </a>
      </div>
     </article>
@@ -352,10 +394,37 @@ figure img {
      </span>
     </div>
     <p>
-     在独立离线世界测试 47 种实体。为导出器提供真实角色作为观察者后，47 种都成功返回数据。
+     <strong>
+      本轮范围
+     </strong>
+     用联机版 763928 建立独立世界，测试 47 种实体，核查了 12 页的 14 个候选字段。结合旧修订与对应源码，30 项历史记录核清了 20 项。另 10 项还缺熔炉活动服务器脚本。
     </p>
     <p>
-     远古灯柱插入钥匙后亮起，光源半径为 8 个距离单位，取走钥匙后熄灭。此数值描述光源本身。
+     <strong>
+      远古灯柱
+     </strong>
+     远古钥匙插入大门后，灯柱开启，取出后熄灭。光源参数为 8 个单位；在暗室中，24 单位处仍能测到微光，28 单位处测为零。
+     <a href="https://dontstarve.huijiwiki.com/wiki/远古灯柱">
+      查看页面
+     </a>
+    </p>
+    <p>
+     <strong>
+      烧焦的常青树
+     </strong>
+     现有数据框显示需要砍 10 次。16 个样本在刚生成时分别记录到 5、10 或 15 次，初始化完成后全部为 1 次。正文的“一次”准确，待修正的是信息框。
+     <a href="https://dontstarve.huijiwiki.com/wiki/常青树">
+      查看页面
+     </a>
+    </p>
+    <p>
+     <strong>
+      黑暗
+     </strong>
+     完全黑暗、无夜视时，单独测得光照造成的变化为普通理智每分钟 −50、启蒙每分钟 −10。当前条目把后一项写为 −25。
+     <a href="https://dontstarve.huijiwiki.com/wiki/黑暗">
+      查看页面
+     </a>
     </p>
    </section>
    <footer>
