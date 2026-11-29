@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta content="饥荒维基维护的具体改动与游戏实测结果" name="description"/>
+  <title>
+   改动清单 · 饥荒维基维护
+  </title>
+  <style>
+   :root {
+    color-scheme:light;
+    --ink:#202b24;
+    --muted:#505c52;
+    --line:#d8d9cd;
+    --green:#28523b;
+    --rust:#87432d}
+* {
+    box-sizing:border-box}
+html {
+    scroll-padding-top:1rem}
+body {
+    margin:0;
+    background:#f8f7f1;
+    color:var(--ink);
+    font:16px/1.65 "Source Sans 3","PingFang SC","Microsoft YaHei",sans-serif}
+a {
+    color:var(--green);
+    text-underline-offset:.25em}
+a:focus-visible {
+    outline:3px solid #ba722a;
+    outline-offset:4px}
+header {
+    border-top:5px solid var(--green);
+    border-bottom:1px solid var(--line)}
+.wrap {
+    max-width:900px;
+    margin:auto;
+    padding:0 clamp(18px,5vw,50px)}
+.top {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    min-height:56px}
+.brand {
+    font-weight:750;
+    letter-spacing:.08em}
+nav,.links {
+    display:flex;
+    gap:1.1rem;
+    flex-wrap:wrap;
+    font-size:.9rem}
+.hero {
+    padding:clamp(30px,6vw,58px) 0 24px}
+.hero h1 {
+    margin:0;
+    font:750 clamp(2rem,5vw,3.25rem)/1.23 "Noto Serif SC","Songti SC",SimSun,serif}
+.hero time {
+    display:block;
+    margin-top:10px}
+.chapter {
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    border-bottom:2px solid var(--ink);
+    padding:.4rem 0}
+.chapter h2 {
+    margin:0;
+    font-size:1.12rem;
+    letter-spacing:.07em}
+.chapter span,time {
+    font-size:.85rem;
+    color:var(--muted)}
+article {
+    padding:23px 0;
+    border-bottom:1px solid var(--line)}
+.meta {
+    display:flex;
+    align-items:center;
+    gap:.65rem;
+    color:var(--muted);
+    font-size:.85rem}
+.state {
+    border-radius:4px;
+    border:1px solid #90a490;
+    padding:0 .45rem;
+    color:var(--green);
+    background:#eaf1e6;
+    font-weight:650}
+.wait {
+    border-color:#c3a47e;
+    color:#724c24;
+    background:#f6ebd9}
+h3 {
+    margin:7px 0 12px;
+    font-size:clamp(1.1rem,2.9vw,1.48rem);
+    line-height:1.45}
+dl {
+    margin:0;
+    display:grid;
+    grid-template-columns:2.8rem 1fr;
+    gap:.4rem .65rem}
+dt {
+    font-weight:650;
+    color:var(--rust)}
+dt.new {
+    color:var(--green)}
+dd,figure {
+    margin:0}
+.links,.gallery {
+    margin-top:12px}
+.gallery {
+    display:flex;
+    gap:clamp(8px,2vw,20px)}
+figure {
+    text-align:center}
+figure img {
+    display:block;
+    width:58px;
+    height:58px;
+    object-fit:contain;
+    background:#ebe9de;
+    border-radius:7px}
+figcaption {
+    font-size:.75rem;
+    color:var(--muted)}
+#tests {
+    padding-top:26px}
+footer {
+    margin-top:32px;
+    padding:17px 0 40px;
+    border-top:1px solid var(--line);
+    color:var(--muted);
+    font-size:.85rem}
+@media(max-width:480px) {
+    article {
+    padding:18px 0}
+dl {
+    grid-template-columns:2.35rem 1fr;
+    gap:.4rem}
+figure img {
+    width:48px;
+    height:48px}
+}
+  </style>
+ </head>
+ <body>
+  <header>
+   <div class="wrap top">
+    <span class="brand">
+     饥荒维基维护
+    </span>
+    <nav aria-label="本页导航">
+     <a href="#changes">
+      页面改动
+     </a>
+     <a href="#tests">
+      游戏实测
+     </a>
+    </nav>
+   </div>
+  </header>
+  <main class="wrap">
+   <div class="hero">
+    <h1>
+     改动清单
+    </h1>
+    <time datetime="2026-11-28">
+     2026 年 11 月 28 日
+    </time>
+   </div>
+   <section aria-labelledby="listing" id="changes">
+    <div class="chapter">
+     <h2 id="listing">
+      页面改动
+     </h2>
+     <span>
+      4 组
+     </span>
+    </div>
+    <article id="skins">
+     <div class="meta">
+      <span class="state">
+       已上线
+      </span>
+      <span>
+       万圣夜皮肤
+      </span>
+     </div>
+     <h3>
+      补齐南瓜地和闹鬼陋屋的展示图
+     </h3>
+     <dl>
+      <dt>
+       原来
+      </dt>
+      <dd>
+       部分栅栏、大门、围墙和猪屋皮肤有名字，点开却没有图标。
+      </dd>
+      <dt class="new">
+       现在
+      </dt>
+      <dd>
+       7 个文件已补齐。栅栏、大门、围墙的附加物品各用对应的皮肤图，实际共 4 张图。
+      </dd>
+     </dl>
+     <div class="gallery">
+      <figure>
+       <img alt="" height="58" src="images/fence_hallowed_icon.png" width="58"/>
+       <figcaption>
+        栅栏
+       </figcaption>
+      </figure>
+      <figure>
+       <img alt="" height="58" src="images/fence_gate_hallowed_icon.png" width="58"/>
+       <figcaption>
+        大门
+       </figcaption>
+      </figure>
+      <figure>
+       <img alt="" height="58" src="images/wall_hay_hallowed_icon.png" width="58"/>
+       <figcaption>
+        围墙
+       </figcaption>
+      </figure>
+      <figure>
+       <img alt="" height="58" src="images/pighouse_hallowed_icon.png" width="58"/>
+       <figcaption>
+        猪屋
+       </figcaption>
+      </figure>
+     </div>
+     <div class="links">
+      <a href="https://dontstarve.huijiwiki.com/wiki/文件:Fence_hallowed_icon.png">
+       查看栅栏图标
+      </a>
+     </div>
+    </article>
+    <article id="ornaments">
+     <div class="meta">
+      <span class="state wait">
+       核验中
+      </span>
+      <span>
+       万圣节装饰品
+      </span>
+     </div>
+     <h3>
+      同时补对物品栏图和落地图
+     </h3>
+     <dl>
+      <dt>
+       原来
+      </dt>
+      <dd>
+       科学怪猪、鱼人木乃伊和吸血兔装饰的落地图改名后，部分页面失去了物品栏图标。
+      </dd>
+      <dt class="new">
+       拟改
+      </dt>
+      <dd>
+       补齐 3 张 64×64 的物品栏图，保留三个装饰品各自的落地图。
+      </dd>
+     </dl>
+     <div class="links">
+      <a href="https://dontstarve.huijiwiki.com/wiki/万圣节装饰品">
+       查看装饰品
+      </a>
+     </div>
+    </article>
+    <article id="wall">
+     <div class="meta">
+      <span class="state">
+       已上线
+      </span>
+      <span>
+       墙/单机版
+      </span>
+     </div>
+     <h3>
+      让古代墙壁的修复材料正常显示
+     </h3>
+     <dl>
+      <dt>
+       原来
+      </dt>
+      <dd>
+       受损和修复后的墙壁都引用了墙的物品形态，信息框无法识别它，显示错误。
+      </dd>
+      <dt class="new">
+       现在
+      </dt>
+      <dd>
+       古代墙壁的物品形态现在能显示名称和图片，两种墙的修复数据保留。
+      </dd>
+     </dl>
+     <div class="links">
+      <a href="https://dontstarve.huijiwiki.com/index.php?diff=222524">
+       查看映射差异
+      </a>
+      <a href="https://dontstarve.huijiwiki.com/wiki/墙/单机版">
+       查看墙
+      </a>
+     </div>
+    </article>
+    <article id="salvage">
+     <div class="meta">
+      <span class="state">
+       已上线
+      </span>
+      <span>
+       蝙蝠帽 · 嶙峋甲壳
+      </span>
+     </div>
+     <h3>
+      在信息框补上两件装备的拆解配方
+     </h3>
+     <dl>
+      <dt>
+       原来
+      </dt>
+      <dd>
+       两页都标了“需要补充拆解配方”，信息框没有列出材料。
+      </dd>
+      <dt class="new">
+       现在
+      </dt>
+      <dd>
+       蝙蝠帽登记洞穴蝙蝠翅膀 ×2、犬牙 ×4、怪物肉 ×1。嶙峋甲壳登记石头 ×8、燧石 ×4。两页信息框已显示对应材料。
+      </dd>
+     </dl>
+     <div class="links">
+      <a href="https://dontstarve.huijiwiki.com/index.php?diff=222523">
+       查看配方差异
+      </a>
+      <a href="https://dontstarve.huijiwiki.com/wiki/蝙蝠帽">
+       查看蝙蝠帽
+      </a>
+      <a href="https://dontstarve.huijiwiki.com/wiki/嶙峋甲壳">
+       查看嶙峋甲壳
+      </a>
+     </div>
+    </article>
+   </section>
+   <section aria-labelledby="test-title" id="tests">
+    <div class="chapter">
+     <h2 id="test-title">
+      游戏实测
+     </h2>
+     <span>
+      联机版 763928
+     </span>
+    </div>
+    <p>
+     在独立离线世界测试 47 种实体。为导出器提供真实角色作为观察者后，47 种都成功返回数据。
+    </p>
+    <p>
+     远古灯柱插入钥匙后亮起，光源半径为 8 个距离单位，取走钥匙后熄灭。此数值描述光源本身。
+    </p>
+   </section>
+   <footer>
+    游戏素材来自 Klei Entertainment。
+    <a href="https://dontstarve.huijiwiki.com/">
+     饥荒维基
+    </a>
+   </footer>
+  </main>
+ </body>
+</html>
