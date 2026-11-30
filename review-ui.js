@@ -3,6 +3,8 @@
   const work = document.getElementById('work');
   const account = document.getElementById('account');
   const view = document.body.dataset.view;
+  const explicitFlow=new URLSearchParams(location.search).get('flow');
+  let flow=explicitFlow==='join'?'join':'main';
   const skippedMode = new URLSearchParams(location.search).get('queue') === 'skipped';
   const requested = new URLSearchParams(location.search).get('block');
   let targetId = /^block-[0-9a-f]{24}$/.test(requested || '') ? requested : null;
@@ -10,7 +12,16 @@
   let queue = null;
   let decisions = Object.create(null);
   let stagedSkipped = null;
-  let rejectedDraft = null;
+  let editingNote = false;
+  const box = view==='review' ? window.reviewOutbox : null;
+  const syncPanel= document.createElement('aside');
+  syncPanel.className='sync-panel';syncPanel.hidden=true;syncPanel.setAttribute('aria-live','polite');
+  if (box) work.before(syncPanel);
+  let authenticated=false, pumping=false, inFlight=null, receiptClock=0, renderSerial=0;
+  let localJobs=[], localByBlock=new Map();
+  let trail=[],cursor=-1,historyReady=false;
+  let conflictReview=null;
+  let recentSync=false;
   let busy = false;
   let generation = 0;
   let current = null;
@@ -61,8 +72,142 @@
   }
 
   function activeDecision(block) {
-    const entry = decisions[block.id];
+    const pending=localByBlock.get(block.id);
+    const entry = pending?.version===block.version ? pending : decisions[block.id];
     return entry && entry.version === block.version && ['approve', 'skip', 'reject'].includes(entry.choice) ? entry : null;
+  }
+
+  function refreshJobs() {
+    localJobs=box.jobs();
+    localByBlock=new Map(localJobs.map(j=>[j.blockId,j]));
+  }
+
+  function recordVisit(id) {
+    if (cursor>=0 && trail[cursor]===id) return;
+    trail.splice(cursor+1);
+    trail.push(id);
+    cursor=trail.length-1;
+  }
+
+  function flowUrl(skipped=false) {
+    const q=new URLSearchParams();
+    if(flow==='join') q.set('flow','join');
+    if(skipped) q.set('queue','skipped');
+    return q.size?'./?'+q:'./';
+  }
+
+  function follow(id) {
+    targetId=id;
+    const url=new URL(location.href);
+    if(flow==='join') url.searchParams.set('flow','join');
+    if(id) url.searchParams.set('block',id);
+    else url.searchParams.delete('block');
+    history.replaceState(null,'',url);
+  }
+
+  function walk(step) {
+    const pos=cursor+step;
+    if(pos<0 || pos>=trail.length) return;
+    cursor=pos;
+    editingNote=false;
+    conflictReview=null;
+    follow(trail[pos]);
+    showReview(true);
+  }
+
+  function navButtons() {
+    const bar=element('div',null,'review-trail');
+    if(cursor>0) bar.append(button('上一块',()=>walk(-1),'textbtn'));
+    if(cursor<trail.length-1) bar.append(button('下一块',()=>walk(1),'textbtn'));
+    return bar;
+  }
+
+  function showSync() {
+    const jobs=localJobs.filter(j=>j.flow ? j.flow===flow : queue?.blocks.some(b=>b.id===j.blockId));
+    const end=work.querySelector('[data-flow-end]');
+    if(end && queue) end.textContent=joinEndTitle(jobs);
+    syncPanel.hidden=!authenticated || !box || (!jobs.length && !recentSync);
+    if(syncPanel.hidden) return;
+    syncPanel.replaceChildren();
+    const bad=jobs.find(j=>j.state==='conflict');
+    const failed=jobs.find(j=>j.state==='error');
+    const label = bad ? '有选择需要核对' : failed ? '待重试 · '+(failed.message || '选择已保存在本机') :
+      jobs.length ? jobs.length+' 项待同步' : '已同步';
+    syncPanel.append(element('span',label,bad||failed?'error':'meta'));
+    if(failed) syncPanel.append(button('重试',()=>{box.retry();pump();},'textbtn'));
+    if(bad) syncPanel.append(button('查看冲突',async()=>{
+      conflictReview=bad.blockId;
+      editingNote=false;
+      follow(bad.blockId);
+      await start();
+    },'textbtn'));
+  }
+
+  let pendingRemoteRead=false;
+  let readingRemote=false;
+  async function reconcileOtherTab() {
+    pendingRemoteRead=true;
+    if(readingRemote) return;
+    readingRemote=true;
+    try {
+      while(authenticated && pendingRemoteRead) {
+        pendingRemoteRead=false;
+        const fresh=await window.reviewStore.loadDecisions();
+        if(!authenticated) return;
+        for(const [id,entry] of Object.entries(fresh)) {
+          if(!decisions[id] || decisions[id].commentId<=entry.commentId) decisions[id]=entry;
+        }
+        // A tab that still shows a decision acknowledged by its sibling resumes
+        // the first unselected item. Open feedback and historical views stay put.
+        if(queue && !targetId && !editingNote && ((!current && firstAvailable()) ||
+            (current && activeDecision(current) && !skippedMode))) await showReview();
+        else showSync();
+      }
+    } catch { /* The next refresh also reads the authoritative GitHub record. */ }
+    finally { readingRemote=false; }
+  }
+
+  function changed(remoteRemoval=false) {
+    if(!authenticated || !box) return;
+    refreshJobs();
+    showSync();
+    if(remoteRemoval) reconcileOtherTab();
+    if(!pumping && navigator.onLine && box.next(localJobs)) queueMicrotask(pump);
+  }
+
+  async function pump() {
+    if(!authenticated || !box || pumping || !navigator.onLine) return;
+    pumping=true;
+    try {
+      async function drain() {
+        while(authenticated && navigator.onLine) {
+          const job=box.next(box.jobs());
+          if(!job) break;
+          inFlight=job;
+          try {
+            const receipt=await window.reviewStore.decide(job);
+            if(receipt.nonce!==job.nonce || receipt.version!==job.version) throw new Error('保存结果待核对。');
+            decisions[job.blockId]=receipt;
+            receiptClock++;
+            if(queue?.blocks.some(b=>b.id===job.blockId)) recentSync=true;
+            box.acknowledge(job);
+          } catch(error) {
+            const conflict=Number(error.status)===409 || Number(error.status)===412;
+            box.mark(job,conflict?'conflict':'error',reasonText(error));
+            if(!conflict) break;
+          } finally { inFlight=null; }
+        }
+      }
+      if(navigator.locks) await navigator.locks.request('dst-wiki-review:send',drain);
+      else await drain();
+    } finally {
+      pumping=false;
+      if(authenticated) { refreshJobs(); showSync(); }
+    }
+  }
+  if(box) {
+    box.changed(changed);
+    window.addEventListener('online',()=>{if(authenticated){box.retry();pump();}});
   }
 
   function countState() {
@@ -75,9 +220,14 @@
     return {total, deferred};
   }
 
+  function nextUndecided(exclude='') {
+    const candidates=queue.blocks.filter(b=>b.id!==exclude && !activeDecision(b));
+    return candidates.find(b=>decisions[b.id]?.choice!=='reject') || candidates[0];
+  }
+
   function firstAvailable() {
     if (targetId) return queue.blocks.find(b=>b.id===targetId);
-    if (!skippedMode) return queue.blocks.find(b => !activeDecision(b));
+    if (!skippedMode) return nextUndecided();
     if (!stagedSkipped) stagedSkipped = queue.blocks.filter(b => activeDecision(b)?.choice === 'skip').map(b => b.id);
     const byId = new Map(queue.blocks.map(b => [b.id, b]));
     for (const id of stagedSkipped) {
@@ -88,6 +238,7 @@
   }
 
   function displayLogin() {
+    authenticated=false;syncPanel.hidden=true;
     clearWork();
     account.replaceChildren();
     work.append(element('h1', title), element('p', '登录后可查看私人审阅记录。', 'muted'));
@@ -119,7 +270,8 @@
         await window.reviewStore.signOut();
         generation++;
         decisions = Object.create(null);
-        queue = current = stagedSkipped = rejectedDraft = null;
+        queue = current = stagedSkipped = null;
+        trail=[];cursor=-1;historyReady=false;editingNote=false;conflictReview=null;recentSync=false;
         notice = '';
         displayLogin();
       } catch (e) {
@@ -148,15 +300,43 @@
         displayLogin();
         return;
       }
+      authenticated=true;
       showAccount();
+      const clock=receiptClock;
       const readContent = view === 'todo' && typeof store.loadTodos === 'function' ? store.loadTodos() : store.loadQueue();
-      const [data, saved] = await Promise.all([readContent, view === 'review' ? store.loadDecisions() : {}]);
+      const [data,saved,todoIndex]=await Promise.all([readContent,store.loadDecisions(),view==='todo'?store.loadQueue():null]);
       if (version !== generation) return;
       if (!data || (view === 'review' && !Array.isArray(data.blocks))) throw new Error('审阅清单暂时无法读取。');
-      queue = data;
-      decisions = saved || Object.create(null);
-      if (view === 'todo') showTodo();
-      else await showReview();
+      if(view==='review') {
+        if(!explicitFlow && targetId && data.blocks.find(b=>b.id===targetId)?.flow==='join') {
+          flow='join';
+          follow(targetId);
+        }
+        queue={...data,blocks:data.blocks.filter(b=>(b.flow==='join')===(flow==='join'))};
+        if(flow==='join') {
+          document.querySelector('.crumb').textContent='加入模板';
+          document.title='加入模板 · 饥荒维基审阅';
+        }
+      } else queue=data;
+      if(clock===receiptClock) decisions=saved || Object.create(null);
+      else for (const [id,row] of Object.entries(saved||{})) {
+        if(!decisions[id] || decisions[id].commentId<=row.commentId) decisions[id]=row;
+      }
+      if (view === 'todo') showTodo(todoIndex.blocks);
+      else {
+        refreshJobs();
+        const valid=new Map(queue.blocks.map(b=>[b.id,b.version]));
+        if(!historyReady) {
+          const cloud=Object.entries(decisions).sort((a,b)=>a[1].commentId-b[1].commentId)
+            .filter(([id,r])=>valid.get(id)===r.version).map(([id])=>id);
+          trail=[...new Set([...cloud,...localJobs.filter(j=>valid.get(j.blockId)===j.version).map(j=>j.blockId)])];
+          cursor=trail.length-1;historyReady=true;
+          box.retry();
+        }
+        showSync();
+        await showReview();
+        pump();
+      }
     } catch (e) {
       if (version === generation) offerRetry(e);
     }
@@ -302,53 +482,96 @@
     window.scrollTo(0,0);
   }
 
+  function joinEndTitle(jobs) {
+    if(!queue.blocks.length && !jobs.some(j=>j.flow==='join')) return '加入模板临时审阅已结束';
+    return window.ReviewLedger.flowComplete(queue.blocks,decisions,'join',jobs) ?
+      '加入模板临时审阅已结束' : '加入模板选择等待同步';
+  }
+
   async function showReview(move = false) {
+    const serial=++renderSerial;
     clearWork();
     const {total,deferred} = countState();
     let block = firstAvailable();
     current = block || null;
+    recordVisit(block?.id || targetId || null);
     if (block && !Array.isArray(block.items)) {
       const stamp = generation;
       work.append(element('h1', block.title), status('正在读取这一块…'));
       work.setAttribute('aria-busy','true');
       try {
         const data = await window.reviewStore.loadBlock(block);
-        if (stamp !== generation) return;
+        if (stamp !== generation || serial!==renderSerial) return;
         if (!data || data.id !== block.id || data.version !== block.version || !Array.isArray(data.items)) throw new Error('这块审阅内容已有更新，请重新读取。');
         block = data;
         current = block;
         clearWork();
       } catch (e) {
-        if (stamp === generation) offerRetry(e);
+        if (stamp === generation && serial===renderSerial) offerRetry(e);
         return;
       }
     }
     if (!block) {
-      work.append(element('h1', targetId ? '这块已移出待审清单' : skippedMode ? '已看完本轮跳过项' : '当前审阅已完成'));
+      const end=element('h1',targetId?'这块已移出待审清单':skippedMode?'已看完本轮跳过项':
+        flow==='join'?joinEndTitle(localJobs):'当前审阅已完成');
+      if(flow==='join' && !targetId && !skippedMode) end.dataset.flowEnd='';
+      work.append(end);
+      work.append(navButtons());
+      if(conflictReview===targetId && targetId) addConflict(null);
       if (notice) work.append(status(notice));
       const links = element('div',null,'topic-links');
-      if (!skippedMode && deferred) links.append(link('再看跳过的 '+deferred+' 块','?queue=skipped','button'));
-      if (skippedMode || targetId) links.append(link('继续审阅','./','button'));
-      links.append(link('返回导航','../'));
+      if (!skippedMode && deferred) links.append(link('再看跳过的 '+deferred+' 块',flowUrl(true),'button'));
+      if (skippedMode || targetId) links.append(link('继续审阅',flowUrl(),'button'));
+      links.append(flow==='join'?link('返回管理员待办','../todo/'):link('返回导航','../'));
       work.append(links);
     } else {
       const bar = element('div',null,'navline');
       bar.append(element('span', skippedMode ? '稍后再审' : '已选择 '+total+' / '+queue.blocks.length+' 块', 'meta'));
-      if (targetId) bar.append(link('返回未选项','./','meta'));
-      else if (skippedMode) bar.append(link('返回待审','./','meta'));
-      else if (deferred) bar.append(link('跳过的 '+deferred+' 块','?queue=skipped','meta'));
+      if (targetId) bar.append(link('返回未选项',flowUrl(),'meta'));
+      else if (skippedMode) bar.append(link('返回待审',flowUrl(),'meta'));
+      else if (deferred) bar.append(link('跳过的 '+deferred+' 块',flowUrl(true),'meta'));
+      if(flow==='join') bar.append(link('返回管理员待办','../todo/','meta'));
       const meter = element('progress');
       meter.max = Math.max(queue.blocks.length,1);
       meter.value = total;
       meter.setAttribute('aria-label','已选择的审阅块');
       const heading = element('h1', block.title);
-      work.append(bar,meter,heading);
+      work.append(bar,navButtons(),meter,heading);
+      if(flow==='join' && Array.isArray(block.joinStatements)) {
+        for(const text of block.joinStatements) if(typeof text==='string' && text.trim())
+          work.append(element('p',text,'review-note'));
+      }
       if (notice) work.append(status(notice));
       const existing=activeDecision(block);
-      if (targetId && existing) work.append(element('p','已选择：'+({approve:'同意',skip:'跳过',reject:'反对'}[existing.choice]),'meta'));
+      const saved=decisions[block.id];
+      const correcting=conflictReview===block.id;
+      const choiceLabel={approve:'同意',skip:'跳过',reject:'反对'};
+      if (targetId && existing && !correcting) work.append(element('p','已选'+choiceLabel[existing.choice],'meta'));
+      if (correcting) addConflict(block);
+      const legacy=block.legacyNotes||[];
+      for (const note of legacy) if(typeof note?.text==='string' && note.text.trim()) {
+        const ref = note.number == null ? '' : ' #'+note.number;
+        work.append(element('p','原审阅批注'+ref+'　'+note.text,'review-note'));
+      }
+      const pending=localByBlock.get(block.id);
+      const seenNonce=(pending?.nonce ?? saved?.nonce) ?? null;
+      const seenCloudNonce=saved?.nonce ?? null;
+      const remembered=box.getDraft(block.id,block.version) ??
+        (pending?.version===block.version && pending.choice==='reject' ? pending.suggestion : null) ??
+        (saved?.version===block.version ? saved.lastRejection ?? (saved.choice==='reject'?saved.suggestion:'') : '');
+      if (targetId && saved?.version===block.version && saved.choice==='reject' && saved.suggestion) {
+        work.append(element('p','反对批注　'+saved.suggestion,'review-note'));
+      } else if(targetId && existing?.choice==='reject' && remembered) {
+        work.append(element('p','反对批注　'+remembered,'review-note'));
+      }
       for (const item of block.items) work.append(showItem(item,block));
-      if (targetId && ['claimed','published','already_published','already_public','partial'].includes(existing?.state)) {
-        work.append(link('继续审阅','./','button'));
+      const forward=cursor+1<trail.length ? queue.blocks.find(b=>b.id===trail[cursor+1]) : null;
+      const next=forward || (skippedMode ? queue.blocks.find(b=>b.id!==block.id && activeDecision(b)?.choice==='skip') :
+        nextUndecided(block.id));
+      if(next) window.reviewStore.loadBlock(next).catch(()=>{});
+      if (saved && (saved.state==='claimed' || (saved.version===block.version &&
+          ['published','already_published','already_public','partial'].includes(saved.state)))) {
+        work.append(link('继续审阅',flowUrl(),'button'));
         if(move) focusTitle();
         return;
       }
@@ -359,68 +582,72 @@
       const input = element('textarea');
       input.id = 'suggestion';
       input.maxLength = 2000;
+      input.value=remembered;
       const feedActions = element('div',null,'actions');
       const rejectConfirm = button('确认反对', () => save('reject',input.value), 'action reject');
-      const cancel = button('取消',() => { feedback.hidden=true; actions.hidden=false; rejectedDraft=null; reject.focus(); });
+      const cancel = button('取消',() => { feedback.hidden=true; actions.hidden=false; editingNote=false; reject.focus(); });
       feedActions.append(rejectConfirm,cancel);
       feedback.append(label,input,feedActions);
       feedback.addEventListener('submit',e=>e.preventDefault());
-      input.addEventListener('input',()=>{ rejectedDraft={id:block.id,version:block.version,text:input.value}; });
+      input.addEventListener('input',()=>{
+        try { box.setDraft(block.id,block.version,input.value); }
+        catch(e) { result.textContent='批注尚未保存在本机，请保留本页。'; }
+      });
       const actions = element('div',null,'actions sticky');
       const approve = button('同意',()=>save('approve',''),'action primary');
       const skip = button('跳过',()=>save('skip',''));
       const reject = button('反对',()=>{
-        rejectedDraft = {id:block.id,version:block.version,text:input.value};
+        editingNote=true;
         actions.hidden=true;feedback.hidden=false;input.focus();
       },'action reject');
       actions.append(approve,skip,reject);
       const result = status('');
       work.append(feedback,result,actions);
-      if (rejectedDraft?.id === block.id && rejectedDraft.version === block.version) {
-        input.value=rejectedDraft.text;feedback.hidden=false;actions.hidden=true;
-      }
-
-      async function save(choice, suggestion) {
-        if (busy || !current || current.id !== block.id) return;
-        const before=decisions[block.id] || null;
-        busy=true;
-        const controls=[approve,skip,reject,rejectConfirm,cancel];
-        controls.forEach(b=>b.disabled=true);
-        input.disabled=true;
-        result.textContent='正在保存…';
-        try {
-          const receipt = await window.reviewStore.decide(block,choice,suggestion.trim(),before);
-          if (!receipt || receipt.choice !== choice || receipt.version !== block.version) throw new Error('尚未确认保存结果，请重新读取。');
-          decisions[block.id]=receipt;
-          if (skippedMode && stagedSkipped) stagedSkipped=stagedSkipped.filter(id=>id!==block.id);
-          if (targetId) {
-            targetId=null;
-            const nextUrl=new URL(location.href);nextUrl.searchParams.delete('block');
-            history.replaceState(null,'',nextUrl);
-          }
-          rejectedDraft=null;
-          notice=choice==='skip' ? '已跳过。' : choice==='reject' ? '已记入重新核对。' : '已同意。';
-          await showReview(true);
-        } catch (e) {
-          const conflict = [409,412].includes(Number(e?.status)) || /conflict|stale|已被.*选择|已被.*处理|版本已|冲突|其他设备已/i.test(String(e?.code || '') + ' ' + String(e?.message || ''));
-          if (conflict) {
-            rejectedDraft = null;
-            notice = '此块已在别处更新，正在接续最新进度。';
-            await start();
-            focusTitle();
-            return;
-          }
-          result.textContent = reasonText(e);
-          result.classList.add('error');
-          if (!result.querySelector('button')) {
-            result.append(' ',button('重新读取',start,'textbtn'));
-          }
-        } finally {
-          busy=false; controls.forEach(b=>b.disabled=false);input.disabled=false;
+      if(existing && !correcting) work.append(button('撤回选择',()=>save('withdraw',''),'textbtn'));
+      if(editingNote) {feedback.hidden=false;actions.hidden=true;}
+      function save(choice,suggestion) {
+        if(busy || !current || current.id!==block.id || serial!==renderSerial) return;
+        const related=box.jobs().filter(j=>j.blockId===block.id);
+        const conflicted=related.some(j=>j.state==='conflict');
+        if(conflicted && !correcting) {
+          result.textContent='请先查看同步冲突，再确认选择。';
+          return;
         }
+        const previous=conflicted ? seenCloudNonce : seenNonce;
+        try {
+          box.enqueue({...block,flow},choice,suggestion.trim(),previous,conflicted?related.map(j=>j.nonce):[]);
+        } catch(error) {
+          result.textContent='本机未能保存这个选择，请保留本页后重试。';
+          return;
+        }
+        editingNote=false;conflictReview=null;
+        if(skippedMode && stagedSkipped) stagedSkipped=stagedSkipped.filter(id=>id!==block.id);
+        if(choice==='withdraw') follow(block.id);
+        else if(cursor<trail.length-1) {cursor++; follow(trail[cursor]);}
+        else follow(null);
+        notice='';
+        showReview(true);
+        pump();
       }
     }
     if (move) focusTitle();
+  }
+
+  function addConflict(block) {
+    const related=localJobs.filter(j=>j.blockId===conflictReview);
+    if(!related.length) return;
+    const last=related.at(-1);
+    const remote=decisions[conflictReview];
+    const labels={approve:'同意',skip:'跳过',reject:'反对',withdraw:'撤回'};
+    const p=element('div',null,'conflict-note');
+    p.append(element('p', '本机待发：'+labels[last.choice]+(last.suggestion?'　'+last.suggestion:'')));
+    if(remote) p.append(element('p','云端选择：'+labels[remote.choice]+(remote.suggestion?'　'+remote.suggestion:'')));
+    if(block && block.version!==last.version) p.append(element('p','本页已换版，请核对当前改文。'));
+    p.append(button('撤回本机待发选择',async()=>{
+      for(const j of related) if(j.choice==='reject' && j.suggestion) box.setDraft(j.blockId,j.version,j.suggestion);
+      box.discard(related);conflictReview=null;follow(null);await start();
+    },'textbtn'));
+    work.append(p);
   }
 
   function renderJoinAudit(audit) {
@@ -448,7 +675,7 @@
             const url=safeUrl(item.url);
             li.append(url ? link(item.title,url) : document.createTextNode(item.title));
             if (item.note) li.append('　',element('small',item.note));
-            if (/^block-[0-9a-f]{24}$/.test(item.blockId || '')) li.append('　',link('审阅此项','../review/?block='+encodeURIComponent(item.blockId)));
+            if (/^block-[0-9a-f]{24}$/.test(item.blockId || '')) li.append('　',link('审阅此项','../review/?flow=join&block='+encodeURIComponent(item.blockId)));
             list.append(li);
           }
           more.hidden=cursor>=entries.length;
@@ -463,10 +690,12 @@
     return section;
   }
 
-  function showTodo() {
+  function showTodo(blocks) {
     clearWork();
     work.append(element('h1','管理员待办'));
-    if (queue.joinAudit) work.append(renderJoinAudit(queue.joinAudit));
+    const hasJoin=queue.joinAudit && blocks.some(b=>b.flow==='join') &&
+      !window.ReviewLedger.flowComplete(blocks,decisions,'join',window.reviewOutbox.jobs());
+    if (hasJoin) work.append(renderJoinAudit(queue.joinAudit));
     const entries=Array.isArray(queue.todos) ? queue.todos : [];
     if (entries.length) {
       work.append(element('h2','待处理事项'));
@@ -481,14 +710,14 @@
         work.append(article);
       }
     }
-    if (!entries.length && !queue.joinAudit) work.append(element('p','当前没有待办。','muted'));
+    if (!entries.length && !hasJoin) work.append(element('p','当前没有待办。','muted'));
   }
 
   // Refresh the authoritative state when returning from another tab or device;
   // keep an unfinished rejection note visible until it is submitted or cancelled.
   document.addEventListener('visibilitychange',()=>{
-    if (document.visibilityState==='visible' && !busy && !rejectedDraft) start();
+    if (document.visibilityState==='visible' && !busy && !editingNote && !pumping) start();
   });
-  window.addEventListener('pageshow',e=>{if (e.persisted && !busy && !rejectedDraft) start();});
+  window.addEventListener('pageshow',e=>{if (e.persisted && !busy && !editingNote && !pumping) start();});
   start();
 })();

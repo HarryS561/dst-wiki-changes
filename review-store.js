@@ -11,7 +11,6 @@
   let token = '';
   let commit = '';
   let index = null;
-  let pendingEvent = null;
   const shards = new Map();
   const evidenceFiles = new Map();
 
@@ -21,7 +20,6 @@
     index = null;
     shards.clear();
     evidenceFiles.clear();
-    pendingEvent = null;
     try { sessionStorage.removeItem(storageKey); } catch { /* storage is optional */ }
   }
 
@@ -158,14 +156,18 @@
   async function loadBlock(block) {
     const ref=commit, part=String(block.part||'');
     if(!ref||!/^[-A-Za-z0-9_]+(?:\.json)?$/.test(part)) throw new Error('分组位置无效，请重新读取。');
-    if(!shards.has(part)) {
+    let task=shards.get(part);
+    if(!task) {
       const name=part.endsWith('.json') ? part : part+'.json';
-      const data=await file('parts/'+name,ref);
-      if(ref!==commit) throw apiError(409);
-      if(shards.size>=3) shards.delete(shards.keys().next().value);
-      shards.set(part,data);
+      task=file('parts/'+name,ref);
+      if(shards.size>=4) shards.delete(shards.keys().next().value);
+      shards.set(part,task);
     }
-    const row=shards.get(part)?.[block.id];
+    let data;
+    try { data=await task; }
+    catch(e) { if(shards.get(part)===task) shards.delete(part); throw e; }
+    if(ref!==commit) throw apiError(409);
+    const row=data?.[block.id];
     if(!row||row.version!==block.version||row.id!==block.id||!Array.isArray(row.items)) throw apiError(409);
     return row;
   }
@@ -216,6 +218,7 @@
     return code;
   }
 
+  async function loadDirectory() { return file('directory.json',await latestCommit()); }
   async function loadTodos() { return file('todo.json', await latestCommit()); }
 
   async function comments() {
@@ -235,36 +238,28 @@
 
   async function loadDecisions() { return ledger().reduce(await comments()); }
 
-  async function decide(block,choice,suggestion,previous=null) {
-    if(!['approve','reject','skip'].includes(choice) || typeof suggestion!=='string' ||
-       (choice!=='reject' && suggestion) || suggestion.length>2000) throw new Error('选择或建议无效。');
-    await identity();
+  async function decide(job) {
+    const {blockId,version,choice,suggestion,previous,nonce}=job;
+    if(!['approve','reject','skip','withdraw'].includes(choice) || typeof suggestion!=='string' ||
+       (choice!=='reject' && suggestion) || suggestion.length>2000 || !/^[a-f0-9-]{36}$/.test(nonce))
+      throw new Error('选择或建议无效。');
     const [latest,old]=await Promise.all([loadQueue(),loadDecisions()]);
-    if(!latest.blocks.some(row=>row.id===block.id && row.version===block.version)) throw apiError(409);
-    const prior=old[block.id];
-    const priorNonce=previous?.nonce ?? null;
-    const pending=pendingEvent;
-    if(pending && prior?.nonce===pending.nonce && pending.blockId===block.id && pending.version===block.version && pending.choice===choice && pending.suggestion===suggestion) {
-      pendingEvent=null;
-      return prior;
-    }
-    if((prior?.nonce ?? null)!==priorNonce || prior?.state==='claimed' ||
-       (prior?.version===block.version && ['published','already_published','already_public','partial'].includes(prior.state))) throw apiError(409);
-    const event={type:'choice',blockId:block.id,version:block.version,choice,suggestion,previous:priorNonce};
-    if(pending && Object.keys(event).every(k=>event[k]===pending[k])) event.nonce=pending.nonce;
-    else event.nonce=crypto.randomUUID();
-    pendingEvent=event;
-    const body=ledger().encode(event);
+    const prior=old[blockId];
+    if(prior?.nonce===nonce && prior.version===version && prior.choice===choice && prior.suggestion===suggestion) return prior;
+    if((choice==='withdraw' && (prior?.version!==version || prior.state==='withdrawn')) || !latest.blocks.some(b=>b.id===blockId && b.version===version) ||
+       (prior?.nonce ?? null)!==previous || prior?.state==='claimed' ||
+       (prior?.version===version && ['published','already_published','already_public','partial'].includes(prior.state))) throw apiError(409);
+    const body=ledger().encode({type:'choice',blockId,version,choice,suggestion,previous,nonce});
     const created=await request(discussion+'/comments',{method:'POST',body:{body}});
-    if(!Number.isSafeInteger(created.id)||created.id<1)throw new Error('GitHub 尚未返回可核对的审阅编号。');
-    const readback=await request(repo+'/issues/comments/'+created.id);
-    if(readback.body!==body || readback.user?.id!==ownerId || readback.created_at!==readback.updated_at ||
-      readback.issue_url?.toLowerCase()!==(apiHost+discussion).toLowerCase())throw new Error('GitHub 保存结果待重新读取。');
-    const applied=(await loadDecisions())[block.id];
-    if(applied?.nonce!==event.nonce)throw apiError(409);
-    pendingEvent=null;
+    if(!Number.isSafeInteger(created.id) || created.id<1) throw new Error('GitHub 尚未返回审阅编号。');
+    const rows=await comments();
+    const readback=rows.find(c=>c.id===created.id);
+    if(!readback || readback.body!==body || readback.user?.id!==ownerId || readback.created_at!==readback.updated_at ||
+       readback.issue_url?.toLowerCase()!==(apiHost+discussion).toLowerCase()) throw new Error('GitHub 保存结果待重新读取。');
+    const applied=ledger().reduce(rows)[blockId];
+    if(applied?.nonce!==nonce) throw apiError(409);
     return applied;
   }
 
-  window.reviewStore=Object.freeze({session,signIn,signOut:async()=>reset(),loadQueue,loadBlock,loadSources,loadSourceText,loadTodos,loadDecisions,decide});
+  window.reviewStore=Object.freeze({session,signIn,signOut:async()=>reset(),loadQueue,loadBlock,loadSources,loadSourceText,loadTodos,loadDirectory,loadDecisions,decide});
 })();
