@@ -28,6 +28,10 @@
     const at=Math.max(Date.now(),sequence+1,...jobs().map(j=>j.at+1));
     const job={blockId:block.id,version:block.version,flow:block.flow||'main',choice,suggestion,previous,
       nonce:crypto.randomUUID(),at,state:'waiting'};
+    if(block.reviewFor) {
+      job.reviewVersion=block.reviewFor.previousVersion;
+      job.reviewNonce=block.reviewFor.previousNonce||null;
+    }
     // Put the new intent on disk before cleaning up an older conflict.
     store(job);
     remove(replaced);

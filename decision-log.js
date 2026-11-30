@@ -21,7 +21,9 @@ const ReviewLedger = (() => {
         if(old?.state==='claimed'||(old?.version===e.version&&locked.has(old.state)))continue;
         if(e.choice==='withdraw' && (old?.version!==e.version || old.state==='withdrawn'))continue;
         if((e.previous??null)!==(old?.nonce??null))continue;
-        result[e.blockId]={version:e.version,choice:e.choice,suggestion:e.suggestion,lastRejection:e.choice==='reject'?e.suggestion:(old?.version===e.version?old.lastRejection:undefined),nonce:e.nonce,state:e.choice==='withdraw'?'withdrawn':'decided',commentId:c.id};
+        const rejections=old?.priorRejections||[];
+        const priorRejections=old?.choice==='reject'?[...rejections,old.nonce]:rejections;
+        result[e.blockId]={priorRejections,version:e.version,choice:e.choice,suggestion:e.suggestion,lastRejection:e.choice==='reject'?e.suggestion:(old?.version===e.version?old.lastRejection:undefined),nonce:e.nonce,state:e.choice==='withdraw'?'withdrawn':'decided',commentId:c.id};
       }else if(e.type==='claim'){
         if(!validId(e.claimId)||old?.version!==e.version||old.choice!=='approve'||old.state!=='decided'||e.previous!==old.nonce)continue;
         result[e.blockId]={...old,state:'claimed',claimId:e.claimId,ledgerNonce:e.nonce};
@@ -32,13 +34,54 @@ const ReviewLedger = (() => {
     }
     return result;
   }
+  // Flow definitions are private. The last definition for a current block wins.
+  function reviewFlows(index) {
+    const group=(id,title)=>({id,title,blocks:[],stale:0});
+    const main=group('main','审阅'),join=group('join','加入模板');
+    const groups=new Map([[main.id,main],[join.id,join]]);
+    const byId=new Map(index.blocks.map(b=>[b.id,b]));
+    const assignments=new Map();
+    for(const def of index.reviewFlows||[]) {
+      if(!/^[a-z][a-z0-9-]{0,63}$/.test(def.id) || groups.has(def.id)) throw Error('审阅流编号无效。');
+      const flow=group(def.id,def.title);
+      groups.set(def.id,flow);
+      for(const m of def.blocks) {
+        const b=byId.get(m.id);
+        if(!b || b.version!==m.version || (m.previousVersion===m.version && !validId(m.previousNonce))) {
+          flow.stale++;
+          continue;
+        }
+        assignments.set(b.id,{...b,flow:def.id,reviewFor:m});
+      }
+    }
+    for(const original of index.blocks) {
+      const b=assignments.get(original.id)||original;
+      const flow=groups.get(b.flow)||main;
+      flow.blocks.push(b);
+      byId.set(b.id,b);
+    }
+    return {groups,byId};
+  }
+  function selectedFor(block,state) {
+    if(!state || state.version!==block.version || !['approve','reject','skip'].includes(state.choice)) return false;
+    const m=block.reviewFor;
+    if(!m) return true;
+    if(state.at && (state.flow!==block.flow || state.reviewVersion!==m.previousVersion || state.reviewNonce!==(m.previousNonce||null))) return false;
+    if(m.previousVersion!==block.version) return true;
+    // A different nonce alone could be an older receipt. Require an accepted
+    // successor of the recorded rejection, or a local intent with that baseline.
+    return state.nonce!==m.previousNonce && (state.at ? true : Boolean(state.priorRejections?.includes(m.previousNonce)));
+  }
   function flowComplete(blocks,states,flow,pending=[]) {
     const members=blocks.filter(b=>b.flow===flow);
     const ids=new Set(members.map(b=>b.id));
     return members.length>0 && !pending.some(j=>ids.has(j.blockId) || j.flow===flow) &&
-      members.every(b=>states[b.id]?.version===b.version && ['approve','reject','skip'].includes(states[b.id].choice));
+      members.every(b=>selectedFor(b,states[b.id]));
   }
-  return {reduce,flowComplete,encode:event=>prefix+JSON.stringify(event)};
+  function flowOpen(group,states,jobs=[]) {
+    return group.stale>0 || (group.blocks.length>0 && (!states || !flowComplete(group.blocks,states,group.id,jobs)));
+  }
+  return {reduce,flowComplete,reviewFlows,selectedFor,flowOpen,encode:event=>prefix+JSON.stringify(event)};
 })();
 if(typeof window!=='undefined')window.ReviewLedger=ReviewLedger;
 if(typeof module!=='undefined')module.exports=ReviewLedger;

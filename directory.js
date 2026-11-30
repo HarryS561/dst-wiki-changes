@@ -65,15 +65,17 @@
     ]);
     const fragments = document.createDocumentFragment();
     fragments.append(node('h1', '审阅分册目录'));
-    const temporary = index.blocks.filter(b => b.flow === 'join');
-    if (temporary.length && (!choices || !window.ReviewLedger.flowComplete(index.blocks, choices, 'join', window.reviewOutbox.jobs()))) {
-      const p = node('p');
-      p.append(link('单独审阅「加入」模板', '../review/?flow=join'));
+    const {groups,byId}=window.ReviewLedger.reviewFlows(index);
+    const jobs=window.reviewOutbox.jobs();
+    const active=[...groups.values()].filter(g=>g.id!=='main' && window.ReviewLedger.flowOpen(g,choices,jobs));
+    for(const g of active) {
+      const p=node('p');
+      p.append(link(g.id==='join'?'单独审阅「加入」模板':g.title,'../review/?flow='+encodeURIComponent(g.id)));
       fragments.append(p);
-      if(!choices) {
-        const message=node('p','暂时读不到审阅进度。');
-        message.append(action('重试', start)); fragments.append(message);
-      }
+    }
+    if(active.length && !choices) {
+      const message=node('p','暂时读不到审阅进度。');
+      message.append(action('重试',start)); fragments.append(message);
     }
     for (const book of directory.books) {
       const d = group('审阅 ' + book.number + ' · ' + book.title + '（' + book.blocks.length + ' 块）', 'book-' + book.number);
@@ -82,7 +84,7 @@
       });
       fragments.append(d);
     }
-    const regularExtra = (directory.extra || []).filter(b => !temporary.some(j => j.id === b.id));
+    const regularExtra = (directory.extra || []).filter(b => !byId.get(b.id)?.flow);
     if (regularExtra.length) {
       const d = group('其他改动', 'extra');
       d.append(blockList(regularExtra)); fragments.append(d);

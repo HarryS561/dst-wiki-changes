@@ -246,6 +246,12 @@
     const [latest,old]=await Promise.all([loadQueue(),loadDecisions()]);
     const prior=old[blockId];
     if(prior?.nonce===nonce && prior.version===version && prior.choice===choice && prior.suggestion===suggestion) return prior;
+    const row=ledger().reviewFlows(latest).byId.get(blockId);
+    const member=row?.reviewFor;
+    if((row?.flow||'main')!==(job.flow||'main') ||
+       (member && (job.reviewVersion!==member.previousVersion || job.reviewNonce!==(member.previousNonce||null))) ||
+       (member?.previousVersion===version && prior?.nonce!==member.previousNonce &&
+         !prior?.priorRejections?.includes(member.previousNonce))) throw apiError(409);
     if((choice==='withdraw' && (prior?.version!==version || prior.state==='withdrawn')) || !latest.blocks.some(b=>b.id===blockId && b.version===version) ||
        (prior?.nonce ?? null)!==previous || prior?.state==='claimed' ||
        (prior?.version===version && ['published','already_published','already_public','partial'].includes(prior.state))) throw apiError(409);
