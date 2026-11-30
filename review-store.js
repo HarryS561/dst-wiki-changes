@@ -1,0 +1,270 @@
+'use strict';
+(() => {
+  const apiHost = 'https://api.github.com';
+  const repo = '/repos/HarryS561/dst-wiki';
+  const queueRoot = repo + '/contents/maintenance/review-portal/queue/';
+  const discussion = repo + '/issues/1';
+  const ownerId = 56443591;
+  const repositoryId = 1402806173;
+  const storageKey = 'dst-wiki-review:github-fine-token';
+  const tokenPattern = /^github_pat_[A-Za-z0-9_]{22,255}$/;
+  let token = '';
+  let commit = '';
+  let index = null;
+  let pendingEvent = null;
+  const shards = new Map();
+  const evidenceFiles = new Map();
+
+  function reset() {
+    token = '';
+    commit = '';
+    index = null;
+    shards.clear();
+    evidenceFiles.clear();
+    pendingEvent = null;
+    try { sessionStorage.removeItem(storageKey); } catch { /* storage is optional */ }
+  }
+
+  function apiError(status) {
+    const message = {
+      401:'GitHub 登录已过期，请重新登录。',
+      403:'GitHub 未允许此操作。请核对所选仓库、Contents 读取和 Issues 写入权限；请求过多时稍后再试。',
+      404:'没有读到指定私仓或审阅记录，请核对所选仓库。',
+      409:'审阅记录发生冲突，请重新读取。',
+      422:'GitHub 没有接受此项变更，请重新读取。'
+    }[status] || 'GitHub 暂时无法响应，请稍后再试。';
+    const e = new Error(message);
+    e.status = status;
+    return e;
+  }
+
+  async function request(path, {method='GET', body, raw=false} = {}) {
+    if (!token || !path.startsWith('/') || path.startsWith('//')) throw new Error('需要登录 GitHub。');
+    const activeToken = token;
+    const controller = new AbortController();
+    const timeout = setTimeout(()=>controller.abort(),20000);
+    try {
+      let response;
+      try {
+        response = await fetch(apiHost + path, {
+          method, signal:controller.signal, redirect:'error', credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer',
+          headers:{'Authorization':'Bearer '+activeToken, 'X-GitHub-Api-Version':'2022-11-28',
+            'Accept':raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
+            ...(body===undefined?{}:{'Content-Type':'application/json'})},
+          ...(body===undefined?{}:{body:JSON.stringify(body)})
+        });
+      } catch { throw new Error('无法连接 GitHub，已选内容仍保留在当前页面。'); }
+      if (token !== activeToken) throw new Error('登录已切换。');
+      if (!response.ok) {
+        if (response.status===401) reset();
+        throw apiError(response.status);
+      }
+      return await response.json();
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  async function identity() {
+    const [user, repository, issue] = await Promise.all([request('/user'),request(repo),request(discussion)]);
+    if (user.id !== ownerId || repository.id !== repositoryId || repository.owner?.id !== ownerId ||
+        repository.private !== true || repository.full_name?.toLowerCase() !== 'harrys561/dst-wiki' ||
+        issue.number !== 1 || issue.pull_request || issue.repository_url?.toLowerCase() !== (apiHost + repo).toLowerCase()) {
+      reset();
+      throw new Error('此账号或仓库不属于这个私人审阅站。');
+    }
+    return {authenticated:true};
+  }
+
+  async function session() {
+    if (!token) {
+      try { token = sessionStorage.getItem(storageKey) || ''; } catch { /* tab storage unavailable */ }
+    }
+    if (!tokenPattern.test(token)) { reset(); return null; }
+    try { return await identity(); }
+    catch (e) {
+      if (e.status===401 || !token) return null;
+      throw e;
+    }
+  }
+
+  function signIn() {
+    return new Promise((resolve,reject) => {
+      const dialog = document.createElement('dialog');
+      dialog.className = 'login-dialog';
+      dialog.setAttribute('aria-labelledby','github-login-title');
+      const form = document.createElement('form');
+      const h = document.createElement('h2');
+      h.id='github-login-title'; h.textContent='连接 GitHub';
+      const p = document.createElement('p');
+      const generate = document.createElement('a');
+      generate.href='https://github.com/settings/personal-access-tokens/new?name=DST+Wiki+Review&target_name=HarryS561&contents=read&issues=write';
+      generate.target='_blank';generate.rel='noopener noreferrer';generate.textContent='创建细粒度令牌';
+      p.append(generate,'，在 Only select repositories 中只选 dst-wiki。需要 Contents 读取和 Issues 读写。');
+      const label=document.createElement('label');label.htmlFor='github-credential';label.textContent='GitHub 令牌';
+      const field=document.createElement('input');field.id='github-credential';field.type='password';field.required=true;field.autocomplete='off';field.spellcheck=false;field.setAttribute('autocapitalize','none');
+      const memoryLabel=document.createElement('label');memoryLabel.className='remember';
+      const memory=document.createElement('input');memory.type='checkbox';
+      memoryLabel.append(memory,' 在此标签页保持登录');
+      const actions=document.createElement('div');actions.className='actions';
+      const enter=document.createElement('button');enter.type='submit';enter.className='action primary';enter.textContent='连接';
+      const cancel=document.createElement('button');cancel.type='button';cancel.className='action';cancel.textContent='取消';
+      const error=document.createElement('p');error.className='status error';error.setAttribute('role','alert');
+      let connecting=false;
+      function close(value) { field.value='';dialog.close();dialog.remove();resolve(value); }
+      cancel.addEventListener('click',()=>{if(!connecting) close(false);});
+      dialog.addEventListener('cancel',e=>{e.preventDefault();if(!connecting) close(false);});
+      form.addEventListener('submit',async e=>{
+        e.preventDefault();
+        if(connecting) return;
+        const input=field.value.trim();
+        if(!tokenPattern.test(input)){error.textContent='请输入以 github_pat_ 开头的细粒度令牌。';return;}
+        reset();token=input;field.value='';connecting=true;enter.disabled=cancel.disabled=true;error.textContent='正在核对账号与私仓…';
+        try {
+          await identity();
+          if(memory.checked) {
+            try {sessionStorage.setItem(storageKey,token);} catch { /* memory session still works */ }
+          }
+          close(true);
+        } catch (e) {
+          reset();error.textContent=e.message;enter.disabled=cancel.disabled=false;field.focus();
+        } finally {connecting=false;}
+      });
+      actions.append(enter,cancel);form.append(h,p,label,field,memoryLabel,actions,error);dialog.append(form);document.body.append(dialog);
+      if(!dialog.showModal){dialog.remove();reject(new Error('此浏览器不支持登录窗口，请使用较新的浏览器。'));return;}
+      dialog.showModal();field.focus();
+    });
+  }
+
+  async function latestCommit() {
+    const ref=await request(repo+'/git/ref/heads/main');
+    if(ref.ref!=='refs/heads/main'||ref.object?.type!=='commit'||!/^[a-f0-9]{40}$/.test(ref.object.sha)) throw new Error('读取私仓版本失败。');
+    return ref.object.sha;
+  }
+
+  function file(path, sha) {
+    return request(queueRoot+path+'?ref='+sha,{raw:true});
+  }
+
+  async function loadQueue() {
+    const sha=await latestCommit();
+    if(index && commit===sha) return index;
+    const next=await file('index.json',sha);
+    if(!Array.isArray(next.blocks)) throw new Error('没有可读的审阅目录。');
+    commit=sha;shards.clear();evidenceFiles.clear();index=next;
+    return index;
+  }
+
+  async function loadBlock(block) {
+    const ref=commit, part=String(block.part||'');
+    if(!ref||!/^[-A-Za-z0-9_]+(?:\.json)?$/.test(part)) throw new Error('分组位置无效，请重新读取。');
+    if(!shards.has(part)) {
+      const name=part.endsWith('.json') ? part : part+'.json';
+      const data=await file('parts/'+name,ref);
+      if(ref!==commit) throw apiError(409);
+      if(shards.size>=3) shards.delete(shards.keys().next().value);
+      shards.set(part,data);
+    }
+    const row=shards.get(part)?.[block.id];
+    if(!row||row.version!==block.version||row.id!==block.id||!Array.isArray(row.items)) throw apiError(409);
+    return row;
+  }
+
+  async function evidenceFile(block, part = null) {
+    const ref = commit;
+    if (!ref || !/^block-[0-9a-f]{24}$/.test(block.id) ||
+        (part !== null && (!Number.isInteger(part) || part < 0))) throw apiError(409);
+    const key = block.id + (part === null ? '' : '-'+part);
+    let pending = evidenceFiles.get(key);
+    if (!pending) {
+      if (evidenceFiles.size >= 6) evidenceFiles.delete(evidenceFiles.keys().next().value);
+      pending = file('evidence/'+key+'.json',ref);
+      evidenceFiles.set(key,pending);
+    }
+    try {
+      const payload = await pending;
+      if (commit !== ref || payload.id !== block.id || payload.version !== block.version ||
+          (part !== null && payload.part !== part)) throw apiError(409);
+      return payload;
+    } catch (error) {
+      if (evidenceFiles.get(key) === pending) evidenceFiles.delete(key);
+      throw error;
+    }
+  }
+
+  async function loadSources(block,item) {
+    const manifest = await evidenceFile(block);
+    const entry = manifest.items?.[item.id];
+    if (!entry || !Array.isArray(entry.links) || !Array.isArray(entry.sources)) throw apiError(409);
+    const links = entry.links.map(link => {
+      const url = new URL(link.url);
+      if (url.username || url.password) throw apiError(409);
+      if (url.origin === 'https://github.com' && url.pathname.startsWith('/HarryS561/dst-wiki/blob/main/')) {
+        url.pathname=url.pathname.replace('/blob/main/','/blob/'+commit+'/');
+      } else if (url.origin !== 'https://dontstarve.huijiwiki.com') {
+        throw apiError(409);
+      }
+      return {label:link.label,url:url.href};
+    });
+    return {links,sources:entry.sources.map(i=>manifest.sources[i])};
+  }
+
+  async function loadSourceText(block,source) {
+    const chunk = await evidenceFile(block,source.part);
+    const code = chunk.code?.[source.offset];
+    if (typeof code !== 'string') throw apiError(409);
+    return code;
+  }
+
+  async function loadTodos() { return file('todo.json', await latestCommit()); }
+
+  async function comments() {
+    const result=[];
+    for(let page=1;;page++){
+      const batch=await request(discussion+'/comments?per_page=100&page='+page);
+      if(!Array.isArray(batch)) throw new Error('审阅决定无法读取。');
+      result.push(...batch);
+      if(batch.length<100) return result;
+    }
+  }
+
+  function ledger() {
+    if (!window.ReviewLedger) throw new Error('无法读取决定记录。');
+    return window.ReviewLedger;
+  }
+
+  async function loadDecisions() { return ledger().reduce(await comments()); }
+
+  async function decide(block,choice,suggestion,previous=null) {
+    if(!['approve','reject','skip'].includes(choice) || typeof suggestion!=='string' ||
+       (choice!=='reject' && suggestion) || suggestion.length>2000) throw new Error('选择或建议无效。');
+    await identity();
+    const [latest,old]=await Promise.all([loadQueue(),loadDecisions()]);
+    if(!latest.blocks.some(row=>row.id===block.id && row.version===block.version)) throw apiError(409);
+    const prior=old[block.id];
+    const priorNonce=previous?.nonce ?? null;
+    const pending=pendingEvent;
+    if(pending && prior?.nonce===pending.nonce && pending.blockId===block.id && pending.version===block.version && pending.choice===choice && pending.suggestion===suggestion) {
+      pendingEvent=null;
+      return prior;
+    }
+    if((prior?.nonce ?? null)!==priorNonce || prior?.state==='claimed' ||
+       (prior?.version===block.version && ['published','already_published','already_public','partial'].includes(prior.state))) throw apiError(409);
+    const event={type:'choice',blockId:block.id,version:block.version,choice,suggestion,previous:priorNonce};
+    if(pending && Object.keys(event).every(k=>event[k]===pending[k])) event.nonce=pending.nonce;
+    else event.nonce=crypto.randomUUID();
+    pendingEvent=event;
+    const body=ledger().encode(event);
+    const created=await request(discussion+'/comments',{method:'POST',body:{body}});
+    if(!Number.isSafeInteger(created.id)||created.id<1)throw new Error('GitHub 尚未返回可核对的审阅编号。');
+    const readback=await request(repo+'/issues/comments/'+created.id);
+    if(readback.body!==body || readback.user?.id!==ownerId || readback.created_at!==readback.updated_at ||
+      readback.issue_url?.toLowerCase()!==(apiHost+discussion).toLowerCase())throw new Error('GitHub 保存结果待重新读取。');
+    const applied=(await loadDecisions())[block.id];
+    if(applied?.nonce!==event.nonce)throw apiError(409);
+    pendingEvent=null;
+    return applied;
+  }
+
+  window.reviewStore=Object.freeze({session,signIn,signOut:async()=>reset(),loadQueue,loadBlock,loadSources,loadSourceText,loadTodos,loadDecisions,decide});
+})();
