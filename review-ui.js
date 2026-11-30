@@ -458,6 +458,8 @@
       });
       section.append(details);
     }
+    const source = safeUrl(audit.existingUrl);
+    if (audit.existingUrl && source) section.append(link('查看现有正文中的用法',source,'meta'));
     return section;
   }
 
