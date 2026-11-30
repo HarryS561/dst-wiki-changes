@@ -282,6 +282,8 @@
         busy = false;
       }
     }, 'textbtn'));
+    const passwords = window.reviewStore.passwordManagerButton?.();
+    if (passwords) account.prepend(passwords);
   }
 
   function offerRetry(e) {

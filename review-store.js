@@ -86,30 +86,31 @@
     }
   }
 
-  function signIn() {
+  function signIn(useCurrent = false) {
     return new Promise((resolve,reject) => {
       const dialog = document.createElement('dialog');
       dialog.className = 'login-dialog';
       dialog.setAttribute('aria-labelledby','github-login-title');
       const form = document.createElement('form');
       const h = document.createElement('h2');
-      h.id='github-login-title'; h.textContent='连接 GitHub';
+      h.id='github-login-title'; h.textContent=useCurrent?'使用系统密码管理器':'连接 GitHub';
       const p = document.createElement('p');
       const generate = document.createElement('a');
       generate.href='https://github.com/settings/personal-access-tokens/new?name=DST+Wiki+Review&target_name=HarryS561&contents=read&issues=write';
       generate.target='_blank';generate.rel='noopener noreferrer';generate.textContent='创建细粒度令牌';
-      p.append(generate,'，在 Only select repositories 中只选 dst-wiki。需要 Contents 读取和 Issues 读写。');
+      if (useCurrent) p.textContent='已填入当前令牌。点「连接」时，若系统询问是否保存，可选择「存储密码」。';
+      else p.append('可使用已有令牌或用「密码」自动填充。首次连接可',generate,'，仅选择 dst-wiki，授予 Contents 读取和 Issues 读写。');
+      const username=document.createElement('input');username.type='hidden';username.name='username';username.autocomplete='username';username.value='HarryS561';
       const label=document.createElement('label');label.htmlFor='github-credential';label.textContent='GitHub 令牌';
-      const field=document.createElement('input');field.id='github-credential';field.type='password';field.required=true;field.autocomplete='off';field.spellcheck=false;field.setAttribute('autocapitalize','none');
-      const memoryLabel=document.createElement('label');memoryLabel.className='remember';
-      const memory=document.createElement('input');memory.type='checkbox';
-      memoryLabel.append(memory,' 在此标签页保持登录');
+      const field=document.createElement('input');field.id='github-credential';field.type='password';field.name='password';field.required=true;field.autocomplete='current-password';field.spellcheck=false;field.setAttribute('autocapitalize','none');
+      if (useCurrent) field.value=token;
+      const persistence=document.createElement('p');persistence.className='muted';persistence.textContent='登录会在此标签页保留。';
       const actions=document.createElement('div');actions.className='actions';
       const enter=document.createElement('button');enter.type='submit';enter.className='action primary';enter.textContent='连接';
       const cancel=document.createElement('button');cancel.type='button';cancel.className='action';cancel.textContent='取消';
       const error=document.createElement('p');error.className='status error';error.setAttribute('role','alert');
       let connecting=false;
-      function close(value) { field.value='';dialog.close();dialog.remove();resolve(value); }
+      function close(value) { dialog.close();dialog.remove();field.value='';resolve(value); }
       cancel.addEventListener('click',()=>{if(!connecting) close(false);});
       dialog.addEventListener('cancel',e=>{e.preventDefault();if(!connecting) close(false);});
       form.addEventListener('submit',async e=>{
@@ -117,21 +118,32 @@
         if(connecting) return;
         const input=field.value.trim();
         if(!tokenPattern.test(input)){error.textContent='请输入以 github_pat_ 开头的细粒度令牌。';return;}
-        reset();token=input;field.value='';connecting=true;enter.disabled=cancel.disabled=true;error.textContent='正在核对账号与私仓…';
+        if (useCurrent && input!==token) { error.textContent='请使用已填入的当前令牌。要更换令牌，请先退出。'; return; }
+        token=input;connecting=true;enter.disabled=cancel.disabled=true;error.textContent='正在核对账号与私仓…';
         try {
           await identity();
-          if(memory.checked) {
-            try {sessionStorage.setItem(storageKey,token);} catch { /* memory session still works */ }
-          }
+          try { sessionStorage.setItem(storageKey,token); } catch { /* browser permits only this page session */ }
           close(true);
         } catch (e) {
-          reset();error.textContent=e.message;enter.disabled=cancel.disabled=false;field.focus();
+          if (!useCurrent || e.status===401) reset();
+          error.textContent=e.message;enter.disabled=cancel.disabled=false;field.focus();
         } finally {connecting=false;}
       });
-      actions.append(enter,cancel);form.append(h,p,label,field,memoryLabel,actions,error);dialog.append(form);document.body.append(dialog);
+      actions.append(enter,cancel);form.append(h,p,username,label,field,persistence,actions,error);dialog.append(form);document.body.append(dialog);
       if(!dialog.showModal){dialog.remove();reject(new Error('此浏览器不支持登录窗口，请使用较新的浏览器。'));return;}
-      dialog.showModal();field.focus();
+      dialog.showModal();if (useCurrent) enter.focus(); else field.focus();
     });
+  }
+
+  function passwordManagerButton() {
+    const b=document.createElement('button');
+    b.type='button';b.className='textbtn';b.textContent='保存到「密码」';
+    b.addEventListener('click', async () => {
+      if (b.disabled) return;
+      b.disabled=true;
+      try { await signIn(true); } finally { b.disabled=false; }
+    });
+    return b;
   }
 
   async function latestCommit() {
@@ -267,5 +279,5 @@
     return applied;
   }
 
-  window.reviewStore=Object.freeze({session,signIn,signOut:async()=>reset(),loadQueue,loadBlock,loadSources,loadSourceText,loadTodos,loadDirectory,loadDecisions,decide});
+  window.reviewStore=Object.freeze({session,signIn,passwordManagerButton,signOut:async()=>reset(),loadQueue,loadBlock,loadSources,loadSourceText,loadTodos,loadDirectory,loadDecisions,decide});
 })();

@@ -110,6 +110,8 @@
       fragments.append(d);
     }
     account.replaceChildren(action('退出', async () => { await store.signOut(); signedOut(); }));
+    const passwords = store.passwordManagerButton?.();
+    if (passwords) account.prepend(passwords);
     work.replaceChildren(fragments);
     openAnchor();
   }
