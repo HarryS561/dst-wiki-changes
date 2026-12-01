@@ -160,7 +160,7 @@
     const sha=await latestCommit();
     if(index && commit===sha) return index;
     const next=await file('index.json',sha);
-    if(!Array.isArray(next.blocks)) throw new Error('没有可读的审阅目录。');
+    if(!Array.isArray(next.blocks)) throw new Error('没有可读的审阅清单。');
     commit=sha;shards.clear();evidenceFiles.clear();index=next;
     return index;
   }
@@ -230,7 +230,6 @@
     return code;
   }
 
-  async function loadDirectory() { return file('directory.json',await latestCommit()); }
   async function loadTodos() { return file('todo.json', await latestCommit()); }
 
   async function comments() {
@@ -279,5 +278,5 @@
     return applied;
   }
 
-  window.reviewStore=Object.freeze({session,signIn,passwordManagerButton,signOut:async()=>reset(),loadQueue,loadBlock,loadSources,loadSourceText,loadTodos,loadDirectory,loadDecisions,decide});
+  window.reviewStore=Object.freeze({session,signIn,passwordManagerButton,signOut:async()=>reset(),loadQueue,loadBlock,loadSources,loadSourceText,loadTodos,loadDecisions,decide});
 })();

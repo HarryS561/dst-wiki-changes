@@ -28,7 +28,12 @@ const ReviewLedger = (() => {
         if(!validId(e.claimId)||old?.version!==e.version||old.choice!=='approve'||old.state!=='decided'||e.previous!==old.nonce)continue;
         result[e.blockId]={...old,state:'claimed',claimId:e.claimId,ledgerNonce:e.nonce};
       }else if(e.type==='finish'){
-        if(!outcomes.has(e.status)||old?.version!==e.version||old.state!=='claimed'||e.claimId!==old.claimId)continue;
+        if(!outcomes.has(e.status)||old?.version!==e.version||!validId(e.claimId)||e.claimId!==old.claimId)continue;
+        const recovery=old.state==='needs_review' && old.choice==='approve' && e.status==='already_published' &&
+          Array.isArray(e.receipt?.pages) && e.receipt.pages.length>0 && e.receipt.pages.every(p=>
+            p?.status==='published' && Number.isSafeInteger(p.pageid) && p.pageid>0 &&
+            Number.isSafeInteger(p.oldid) && p.oldid>0 && Number.isSafeInteger(p.newid) && p.newid>p.oldid && Boolean(p.diff));
+        if(old.state!=='claimed' && !recovery)continue;
         result[e.blockId]={...old,state:e.status,receipt:e.receipt,ledgerNonce:e.nonce};
       }
     }

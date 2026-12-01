@@ -1,5 +1,15 @@
 [
   {
+    "date": "2026-12-01",
+    "title": "临时审阅流集中到管理员待办",
+    "path": "2026-12-01-review-navigation/"
+  },
+  {
+    "date": "2026-12-01",
+    "title": "已同意的维基改动",
+    "path": "2026-12-01-approved-reviews/"
+  },
+  {
     "date": "2026-11-30",
     "title": "每日维基审阅",
     "path": "2026-11-30-daily-review/"
