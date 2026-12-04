@@ -231,14 +231,17 @@
     return {total, deferred};
   }
 
-  function nextUndecided(exclude='') {
-    const candidates=queue.blocks.filter(b=>b.id!==exclude && !activeDecision(b));
+  function nextUndecided(previousId='') {
+    const candidates=queue.blocks.filter(b=>b.id!==previousId && !activeDecision(b));
+    const topic=flows.byId.get(previousId)?.related;
+    const companion=topic && candidates.find(b=>b.related===topic);
+    if(companion) return companion;
     return candidates.find(b=>decisions[b.id]?.choice!=='reject') || candidates[0];
   }
 
-  function firstAvailable() {
+  function firstAvailable(previousId) {
     if (targetId) return queue.blocks.find(b=>b.id===targetId);
-    if (!skippedMode) return nextUndecided();
+    if (!skippedMode) return nextUndecided(previousId);
     if (!stagedSkipped) stagedSkipped = queue.blocks.filter(b => activeDecision(b)?.choice === 'skip').map(b => b.id);
     const byId = new Map(queue.blocks.map(b => [b.id, b]));
     for (const id of stagedSkipped) {
@@ -349,7 +352,7 @@
           box.retry();
         }
         showSync();
-        await showReview();
+        await showReview(false,trail[cursor]);
         pump();
       }
     } catch (e) {
@@ -503,11 +506,11 @@
     return group.title+(complete?'临时审阅已结束':'选择等待同步');
   }
 
-  async function showReview(move = false) {
+  async function showReview(move = false, previousId) {
     const serial=++renderSerial;
     clearWork();
     const {total,deferred} = countState();
-    let block = firstAvailable();
+    let block = firstAvailable(previousId);
     current = block || null;
     recordVisit(block?.id || targetId || null);
     if (block && !Array.isArray(block.items)) {
@@ -647,7 +650,7 @@
         else if(cursor<trail.length-1) {cursor++; follow(trail[cursor]);}
         else follow(null);
         notice='';
-        showReview(true);
+        showReview(true,choice==='withdraw' ? undefined : block.id);
         pump();
       }
     }
