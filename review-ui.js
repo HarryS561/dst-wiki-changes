@@ -322,6 +322,7 @@
       if (!data || (view === 'review' && !Array.isArray(data.blocks))) throw new Error('审阅清单暂时无法读取。');
       flows=window.ReviewLedger.reviewFlows(view==='review'?data:todoIndex);
       if(view==='review') {
+        if(targetId && !flows.byId.has(targetId)) targetId=data.blockAliases?.[targetId] || targetId;
         const owner=targetId && flows.byId.get(targetId);
         if(owner && (!explicitFlow || owner.reviewFor)) {
           flow=owner.flow||'main';
