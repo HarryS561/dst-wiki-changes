@@ -4,3 +4,49 @@
 
 .sync-panel,.review-trail{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.88rem}.sync-panel{min-height:24px;margin-bottom:4px}.sync-panel .error,.conflict-note{color:#8b3329}.review-note,.conflict-note{border-left:2px solid #a5ada4;padding:4px 10px;white-space:pre-wrap;overflow-wrap:anywhere}.review-trail button,.sync-panel button{min-height:32px}.review-trail:empty{display:none}
 .flow-list{list-style:none;padding:0}.flow-list li{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;border-top:1px solid var(--line)}.flow-list a{display:inline-block;padding:10px 0;overflow-wrap:anywhere}.flow-list .meta{padding:4px 0}
+
+
+/* Campfire category layout comparison */
+.camp-layouts { max-width: 760px; }
+.camp-layouts .camp-intro, .camp-layouts .camp-credit { color: var(--muted); }
+.camp-layouts .camp-credit { font-size: .86rem; margin-top: 20px; }
+.camp-layouts .camp-demo { display: none; scroll-margin-top: 12px; }
+.camp-layouts #gallery-dst, .camp-layouts .camp-demo:target { display: block; }
+.camp-layouts .camp-demo:target ~ #gallery-dst { display: none; }
+.camp-layouts .camp-switches { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 14px; margin: 18px 0 12px; }
+.camp-layouts .camp-switches nav { display: inline-flex; flex-wrap: wrap; gap: 2px; }
+.camp-layouts .camp-switches a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px 10px; text-decoration: none; border-bottom: 2px solid transparent; }
+.camp-layouts .camp-views a { font-weight: 650; color: var(--muted); }
+.camp-layouts .camp-views a[aria-current] { color: var(--green); border-color: var(--green); }
+.camp-layouts .camp-games { background: var(--pale); border-radius: 5px; }
+.camp-layouts .camp-games a { font-size: .9rem; }
+.camp-layouts .camp-games a[aria-current] { color: var(--panel); background: var(--green); border-radius: 5px; }
+.camp-layouts .camp-sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: clamp(14px,4vw,30px); }
+.camp-layouts .camp-heading { display: flex; gap: 10px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.camp-layouts .camp-heading h2 { font-size: 1.9rem; margin: 0; }
+.camp-layouts .camp-heading span, .camp-layouts small { color: var(--muted); font-weight: 400; font-size: .88rem; }
+.camp-layouts .camp-section-title { margin: 18px 0 10px; }
+.camp-layouts .camp-gallery, .camp-layouts .camp-plain { list-style: none; padding: 0; margin: 0; }
+.camp-layouts .camp-gallery { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,90px),1fr)); gap: 6px; }
+.camp-layouts .camp-gallery a { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; height: 100%; padding: 8px 4px; border-radius: 4px; text-decoration: none; text-align: center; font-size: .9rem; line-height: 1.4; background: var(--paper); }
+.camp-layouts .camp-gallery img { object-fit: contain; }
+.camp-layouts .camp-gallery a:hover, .camp-layouts .camp-plain a:hover { background: var(--pale); text-decoration: underline; }
+.camp-layouts .camp-group-list section { border-top: 1px solid var(--line); padding: 7px 0; display: grid; grid-template-columns: 7em 1fr; align-items: baseline; gap: 0 10px; }
+.camp-layouts .camp-group-list h3 { margin: 0; font-size: .95rem; }
+.camp-layouts .camp-plain { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.camp-layouts .camp-plain a { display: inline-flex; align-items: center; min-height: 44px; }
+.camp-layouts .camp-facts { margin: 0; }
+.camp-layouts .camp-facts > div { padding-block: 9px; border-top: 1px solid var(--line); }
+.camp-layouts .camp-facts dt { font-weight: 650; }
+.camp-layouts .camp-facts dd { margin: 1px 0 0; }
+.camp-layouts .camp-inventory { margin-top: 10px; border-top: 1px solid var(--line); }
+.camp-layouts .camp-inventory summary { min-height: 44px; font-weight: 650; color: var(--green); }
+@media (max-width: 430px) {
+  .camp-layouts .camp-group-list section { grid-template-columns: 1fr; }
+  .camp-layouts .camp-group-list h3 { margin-top: 5px; }
+}
+
+.camp-layouts .camp-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 4px 0 12px; border-bottom: 1px solid var(--line); }
+.camp-layouts .camp-pages span { color: var(--muted); font-size: .9rem; }
+.camp-layouts .camp-pages a { display: inline-flex; align-items: center; min-height: 44px; }
+.camp-layouts .camp-pages a[aria-current] { color: var(--ink); font-weight: 650; }
