@@ -75,7 +75,8 @@
   function activeDecision(block) {
     const pending=localByBlock.get(block.id);
     const entry = pending?.version===block.version ? pending : decisions[block.id];
-    return window.ReviewLedger.selectedFor(block,entry) ? entry : null;
+    if (window.ReviewLedger.selectedFor(block,entry)) return entry;
+    return window.ReviewLedger.priorDeferral(block,entry,decisions);
   }
 
   function refreshJobs() {
@@ -588,7 +589,21 @@
       } else if(targetId && existing?.choice==='reject' && remembered) {
         work.append(element('p','反对批注　'+remembered,'review-note'));
       }
-      for (const item of block.items) work.append(showItem(item,block));
+      const spaceEdits = block.items.filter(item => item.id.startsWith('spacing-'));
+      for (const item of block.items) {
+        if (!item.id.startsWith('spacing-')) work.append(showItem(item,block));
+      }
+      if (spaceEdits.length) {
+        const spacingSummary = element('details',null,'note');
+        spacingSummary.append(element('summary','同意本块将同时修正 '+spaceEdits.length+' 处排版差异，展开查看'));
+        let built = false;
+        spacingSummary.addEventListener('toggle',() => {
+          if (!spacingSummary.open || built) return;
+          built = true;
+          for (const item of spaceEdits) spacingSummary.append(showItem(item,block));
+        });
+        work.append(spacingSummary);
+      }
       const forward=cursor+1<trail.length ? queue.blocks.find(b=>b.id===trail[cursor+1]) : null;
       const next=forward || (skippedMode ? queue.blocks.find(b=>b.id!==block.id && activeDecision(b)?.choice==='skip') :
         nextUndecided(block.id));

@@ -77,6 +77,12 @@ const ReviewLedger = (() => {
     // successor of the recorded rejection, or a local intent with that baseline.
     return state.nonce!==m.previousNonce && (state.at ? true : Boolean(state.priorRejections?.includes(m.previousNonce)));
   }
+  function priorDeferral(block,entry,states) {
+    const ref=block.deferFrom;
+    if (entry || !ref || ref.targetVersion!==block.version) return null;
+    const old=states[ref.id];
+    return old?.choice==='skip' && old.version===ref.version ? old : null;
+  }
   function flowComplete(blocks,states,flow,pending=[]) {
     const members=blocks.filter(b=>b.flow===flow);
     const ids=new Set(members.map(b=>b.id));
@@ -86,7 +92,7 @@ const ReviewLedger = (() => {
   function flowOpen(group,states,jobs=[]) {
     return group.stale>0 || (group.blocks.length>0 && (!states || !flowComplete(group.blocks,states,group.id,jobs)));
   }
-  return {reduce,flowComplete,reviewFlows,selectedFor,flowOpen,encode:event=>prefix+JSON.stringify(event)};
+  return {reduce,priorDeferral,flowComplete,reviewFlows,selectedFor,flowOpen,encode:event=>prefix+JSON.stringify(event)};
 })();
 if(typeof window!=='undefined')window.ReviewLedger=ReviewLedger;
 if(typeof module!=='undefined')module.exports=ReviewLedger;
