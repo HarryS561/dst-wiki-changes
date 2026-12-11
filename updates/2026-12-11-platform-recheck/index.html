@@ -1,16 +1,16 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'self';base-uri 'none';form-action 'none'"><title>灰机升级后还要改什么 · 饥荒维基审阅</title><link rel="stylesheet" href="../../site.css"></head><body><a class="skip-link" href="#main">跳到正文</a><div class="top"><header><a class="brand" href="../../">饥荒维基审阅</a></header></div><main id="main" class="wrap"><a href="../">全部更新</a><h1>灰机升级后还要改什么</h1><time datetime="2026-12-11">2026 年 12 月 11 日</time>
-<p>分类表已经可以显示，接下来应优先找回漏列的实体，并修好实体检索器的搜索按钮。技能树、烹饪表单、单机生物和珍宝检索已恢复。</p>
+<p>LoCalm 修复了分类列表的报错。下一步优先修正分类与实体检索共同使用的筛选条件。普通浏览器现在能搜索，但会漏掉确实存在的实体。</p>
 <section><h2>先修分类和实体检索</h2><p>LoCalm 更新了 <a href="https://dontstarve.huijiwiki.com/index.php?diff=223090">分类查询模块</a>和<a href="https://dontstarve.huijiwiki.com/index.php?diff=223100">实体检索模块</a>。复查 178 页，原来报错的列表都已越过出错的那一步。三个模块仍保留同一条会漏掉部分实体的筛选条件。</p>
 <ul><li><a href="https://dontstarve.huijiwiki.com/wiki/%E8%90%A5%E5%9C%B0%E7%81%AB%E6%BA%90">营地火源</a>的联机表显示 4 个，能核实 10 个，漏了便携营火、高兔灯、矮兔灯等。单机表显示 5 个，能核实 9 个。</li><li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%B7%A8%E5%85%BD">巨兽</a>的联机表显示 38 个，能核实 41 个，缺天体英雄三个形态。单机表的第 16 个应是虎鲨。</li></ul>
 <p>一起修 <a href="https://dontstarve.huijiwiki.com/wiki/%E6%A8%A1%E5%9D%97:CategoryQuery">CategoryQuery</a>、<a href="https://dontstarve.huijiwiki.com/wiki/%E6%A8%A1%E5%9D%97:EntitySearch%2B%2B">EntitySearch++</a> 和<a href="https://dontstarve.huijiwiki.com/wiki/%E6%A8%A1%E5%9D%97:EntitySearch">旧版 EntitySearch</a> 的取数条件。用实际的实体子对象、所属正文、版本和分类核对成员。兔灯应跳到高、矮形态，单机营火应直接跳到正文。<a href="https://dontstarve.huijiwiki.com/wiki/%E5%8F%AF%E5%90%B8%E8%A1%80">可吸血</a>里的暗影之手对象 <code>shadowhand_arm_shrouded</code> 有分类和归属，缺少名称，应先核实其展示名或所属形态。直接过滤空名称会把这一项藏起来。</p>
-<h3>哪些正文受影响</h3><p>173 个直接使用分类查询的正文共有 204 处调用。按每处实际使用的分类与版本拆开，逐项比对 279 组查询，确认 <strong>114 页</strong>有漏项，涉及 151 组查询、427 个不同的实体子对象。一个实体可以属于多个分类，合计漏掉 1,717 项成员关系。其余 59 页按现有索引未查出同类差额。</p>
-<details><summary>查看这 114 页及其差额</summary><p>每行先列旧筛选能取到的具名实体数，再列同分类、同版本下核实过名称、实体标识和所属正文的数量。数字反映底层查询；同一页可使用多个分类或版本。普通正文和缺少名称的对象单独核过。</p><ul>
+<h3>哪些正文受影响</h3><p>截至 12 月 11 日 21:06 UTC，173 个直接使用分类查询的正文共有 204 处调用。279 组分类与版本配置中，154 组、116 页仍有漏项。涉及 426 个不同的实体子对象，合计漏列 1,720 项成员关系。营地火源、巨兽和可吸血清除解析缓存后也复现。新增的两个例子是位面实体抵抗和暗影阵营，都漏了熔合暗影的形态。</p>
+<details><summary>查看这 116 页及其差额</summary><p>每行先列旧筛选能取到的具名实体数，再列同分类、同版本下逐个核实的数量。同一页可使用多个分类或版本。</p><ul>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%8F%AF%E7%87%83%E7%89%A9/%E5%8D%95%E6%9C%BA%E7%89%88">可燃物/单机版</a>　单机版 420 → 574</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%8F%AF%E4%BD%9C%E4%B8%9A">可作业</a>　单机版 266 → 398，联机版 545 → 556</li>
-<li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%8F%AF%E4%BA%A4%E6%98%93/%E5%8D%95%E6%9C%BA%E7%89%88">可交易/单机版</a>　单机版 301 → 419</li>
+<li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%8F%AF%E4%BA%A4%E6%98%93/%E5%8D%95%E6%9C%BA%E7%89%88">可交易/单机版</a>　单机版 304 → 419</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%8F%AF%E9%94%A4%E5%87%BB">可锤击</a>　单机版 148 → 241，联机版 373 → 381</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E9%A3%9F%E7%89%A9/%E5%8D%95%E6%9C%BA%E7%89%88">食物/单机版</a>　单机版 189 → 270</li>
-<li><a href="https://dontstarve.huijiwiki.com/wiki/%E8%AF%B1%E9%A5%B5%E7%89%A9%E5%93%81">诱饵物品</a>　单机版 187 → 249，联机版 334 → 335</li>
+<li><a href="https://dontstarve.huijiwiki.com/wiki/%E8%AF%B1%E9%A5%B5%E7%89%A9%E5%93%81">诱饵物品</a>　单机版 190 → 249，联机版 334 → 335</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E7%87%83%E6%96%99/%E5%8D%95%E6%9C%BA%E7%89%88">燃料/单机版</a>　火焰燃料 单机版 68 → 108，火焰燃料消耗者 单机版 13 → 19，噩梦燃料消耗者 单机版 1 → 3，硝石燃料消耗者 单机版 4 → 6，荧光燃料消耗者 单机版 3 → 4</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E4%BA%8C%E7%BA%A7%E7%A7%91%E5%AD%A6%E8%A7%A3%E9%94%81">二级科学解锁</a>　单机版 75 → 112，联机版 114 → 118</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%82%AC%E7%9C%A0">催眠</a>　单机版 110 → 144，联机版 150 → 154</li>
@@ -27,21 +27,21 @@
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E7%87%83%E6%96%99">燃料</a>　火焰燃料 联机版 358 → 378，火焰燃料消耗者 联机版 9 → 15，硝石燃料 联机版 0 → 1，硝石燃料消耗者 联机版 4 → 5</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%8F%AF%E5%BC%80%E9%87%87">可开采</a>　单机版 49 → 68，联机版 62 → 65</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E8%A3%85%E5%A4%87/%E5%8D%95%E6%9C%BA%E7%89%88">装备/单机版</a>　手部装备 单机版 62 → 81，身体装备 单机版 30 → 46，头部装备 单机版 37 → 48，船头装备 单机版 4 → 5</li>
-<li><a href="https://dontstarve.huijiwiki.com/wiki/%E7%8C%AB%E7%8E%A9%E5%85%B7">猫玩具</a>　单机版 76 → 94</li>
+<li><a href="https://dontstarve.huijiwiki.com/wiki/%E6%97%A0%E7%81%B5%E9%AD%82">无灵魂</a>　联机版 331 → 348</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E9%98%B2%E6%B0%B4%E7%89%A9%E5%93%81">防水物品</a>　单机版 40 → 57，联机版 60 → 61</li>
-<li><a href="https://dontstarve.huijiwiki.com/wiki/%E6%97%A0%E7%81%B5%E9%AD%82">无灵魂</a>　联机版 333 → 348</li>
+<li><a href="https://dontstarve.huijiwiki.com/wiki/%E7%8C%AB%E7%8E%A9%E5%85%B7">猫玩具</a>　单机版 79 → 94</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E4%BA%A4%E6%98%93%E8%80%85">交易者</a>　单机版 65 → 79，联机版 105 → 106</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E9%98%BB%E6%8C%A1%E7%89%A9">阻挡物</a>　联机版 512 → 526</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%8A%A8%E7%89%A9">动物</a>　单机版 41 → 54，联机版 46 → 47</li>
-<li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%8F%AF%E5%90%B8%E8%A1%80">可吸血</a>　联机版 270 → 282</li>
+<li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%8F%AF%E5%90%B8%E8%A1%80">可吸血</a>　联机版 269 → 282</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%8F%AF%E7%BC%9D%E8%A1%A5">可缝补</a>　单机版 29 → 41</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%A2%99%E4%BD%93">墙体</a>　单机版 1 → 13</li>
-<li><a href="https://dontstarve.huijiwiki.com/wiki/%E6%80%AA%E7%89%A9">怪物</a>　单机版 57 → 69，联机版 109 → 115</li>
+<li><a href="https://dontstarve.huijiwiki.com/wiki/%E6%80%AA%E7%89%A9">怪物</a>　单机版 57 → 69，联机版 107 → 115</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E6%A4%8D%E7%89%A9">植物</a>　单机版 52 → 64</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E6%B0%B4%E7%94%9F%E5%8D%95%E4%BD%8D">水生单位</a>　单机版 13 → 25</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E9%A2%84%E5%A4%84%E7%90%86%E5%BA%A6">预处理度</a>　单机版 25 → 36</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E6%8B%9F%E8%A7%92%E8%89%B2">拟角色</a>　单机版 55 → 65</li>
-<li><a href="https://dontstarve.huijiwiki.com/wiki/%E6%95%8C%E5%AF%B9%E7%94%9F%E7%89%A9">敌对生物</a>　单机版 59 → 69，联机版 123 → 131</li>
+<li><a href="https://dontstarve.huijiwiki.com/wiki/%E6%95%8C%E5%AF%B9%E7%94%9F%E7%89%A9">敌对生物</a>　单机版 59 → 69，联机版 121 → 131</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E6%97%A0%E7%94%9F%E5%91%BD">无生命</a>　联机版 257 → 267</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E7%90%86%E6%99%BA%E5%85%89%E7%8E%AF">理智光环</a>　联机版 111 → 121，单机版 47 → 56</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E4%B8%A4%E6%A0%96%E5%8D%95%E4%BD%8D">两栖单位</a>　单机版 14 → 23</li>
@@ -99,17 +99,19 @@
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E9%9A%94%E7%83%AD%E8%A3%85%E5%A4%87">隔热装备</a>　单机版 7 → 10，联机版 20 → 21</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%86%B7%E6%BA%90">冷源</a>　单机版 1 → 3</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%89%AF%E4%BD%9C%E7%94%A8%E9%A3%9F%E7%89%A9">副作用食物</a>　单机版 12 → 14</li>
+<li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%B9%BD%E7%81%B5%E8%A1%8C%E8%80%85">幽灵行者</a>　单机版 11 → 12，联机版 43 → 45</li>
+<li><a href="https://dontstarve.huijiwiki.com/wiki/%E6%9A%97%E5%BD%B1%E9%98%B5%E8%90%A5">暗影阵营</a>　联机版 49 → 51</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E6%9C%88%E9%9B%B9">月雹</a>　联机版 191 → 193</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E7%83%AD%E6%BA%90">热源</a>　单机版 5 → 7，联机版 13 → 14</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E7%8C%8E%E7%89%A9">猎物</a>　单机版 7 → 9</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E7%96%AF%E5%AD%90">疯子</a>　联机版 6 → 8</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E8%9C%9C%E8%9C%82%E6%97%8F">蜜蜂族</a>　单机版 0 → 2</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E8%A3%85%E5%A4%87">装备</a>　联机版 130 → 132</li>
+<li><a href="https://dontstarve.huijiwiki.com/wiki/%E4%BD%8D%E9%9D%A2%E5%AE%9E%E4%BD%93%E6%8A%B5%E6%8A%97">位面实体抵抗</a>　联机版 29 → 30</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%85%89%E6%BA%90/%E5%8D%95%E6%9C%BA%E7%89%88">光源/单机版</a>　单机版 1 → 2</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%8F%AF%E5%86%B6%E7%82%BC">可冶炼</a>　单机版 9 → 10</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%8F%AF%E6%80%95%E9%A3%9F%E7%89%A9">可怕食物</a>　单机版 3 → 4</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%AE%B6%E5%85%B7%E8%A3%85%E9%A5%B0">家具装饰</a>　联机版 18 → 19</li>
-<li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%B9%BD%E7%81%B5%E8%A1%8C%E8%80%85">幽灵行者</a>　单机版 11 → 12</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E5%BF%BD%E7%95%A5%E5%8F%AF%E8%A1%8C%E8%B5%B0%E5%B9%B3%E5%8F%B0">忽略可行走平台</a>　联机版 60 → 61</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E6%9A%97%E5%BD%B1%E7%89%A9%E5%93%81">暗影物品</a>　联机版 13 → 14</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E7%9F%BF%E7%9F%B3">矿石</a>　联机版 21 → 22</li>
@@ -120,12 +122,12 @@
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E9%A3%9F%E7%89%A9">食物</a>　联机版 365 → 366</li>
 <li><a href="https://dontstarve.huijiwiki.com/wiki/%E9%AD%94%E6%B3%95%E7%90%86%E6%99%BA%E5%BD%B1%E5%93%8D">魔法理智影响</a>　联机版 19 → 20</li>
 </ul></details>
-<h3>让实体检索器的搜索按钮恢复工作</h3>
-<p>在<a href="https://dontstarve.huijiwiki.com/wiki/Project:实体检索器">实体检索器</a>输入「石头」，线上页面仍显示「搜索失败，请稍后重试」。<a href="https://dontstarve.huijiwiki.com/index.php?oldid=213445">EntitySearch++.js</a> 第 882 行把搜索发到 CDN，浏览器收到 HTTP 403。只在本机把目的地切到同源的 <code>/api.php</code>，保留原有参数和回调，点击同一个按钮就能返回「绝望石头盔」和「石头」两个可点击结果。不存在的名称也能正常显示零结果。正式改动可用脚本已有的 <code>mw.config.get('wgScriptPath')</code> 拼出本站 API 地址。修好按钮后，仍需单独验收分类漏项。</p>
+<h3>实体检索会漏掉哪些结果</h3><p>在普通 Chrome 打开<a href="https://dontstarve.huijiwiki.com/wiki/Project:%E5%AE%9E%E4%BD%93%E6%A3%80%E7%B4%A2%E5%99%A8#name=%E4%BE%BF%E6%90%BA%E8%90%A5%E7%81%AB&version=%E8%81%94%E6%9C%BA%E7%89%88">「便携营火」的检索结果</a>并刷新，仍是 0 项；<a href="https://dontstarve.huijiwiki.com/wiki/%E4%BE%BF%E6%90%BA%E8%90%A5%E7%81%AB">物品正文</a>与所属分类均存在。搜索「石头」则能看到「绝望石头盔」和「石头」两项。之前后台浏览器遇到 CDN 验证并返回 403，误把它概括成了读者普遍遇到的故障。同源 API 本地对照通过，可用于改善受验证限制的客户端；目前对普通读者能稳定复现的是漏项。</p>
 
 </section>
-<section><h2>首页、手机排版和平台样式</h2><ul><li><strong>三个首页横幅。</strong> 新版图片把尺寸类放到了包装元素上。应在 <a href="https://dontstarve.huijiwiki.com/wiki/MediaWiki:Common.css">Common.css</a> 让 <code>.img-fit .mw-file-element</code> 随容器缩放，同时让首页新闻图的 <code>figure.img-fit</code> 可收缩。用当前页面模拟图片尚未加载，在 768 px 宽的联机首页，整页从 1,949 px 收到 768 px。三个首页在 390、768、1,366 px 的本地对照均回到视口宽度。保留鲁鲁已改的图片框样式。</li>
-<li><strong>两处局部版式。</strong> <a href="https://dontstarve.huijiwiki.com/wiki/%E5%AF%84%E5%B1%85%E8%9F%B9%E9%9A%90%E5%A3%AB">寄居蟹隐士</a>的长控制台命令需要允许换行，390 px 的手机上，正文可从 579 px 收到 390 px。<a href="https://dontstarve.huijiwiki.com/wiki/%E4%B8%87%E5%9C%A3%E5%A4%9C">万圣夜</a>的传统图库在缩略图上方多出空行，单独给传统图库缩略图容器设置 <code>white-space: nowrap</code>；昨天完成图片解码的样本共有 22 张，都能显示。</li>
+<section><h2>首页、手机排版和平台样式</h2><ul><li><strong>三个首页横幅。</strong> 首页横幅已有通过四种宽度验收的样式；线上保存正在等待灰机的全站样式发布身份验证。 用三个站点首页的现行 HTML 在 390、768、1,024、1,366 px 宽度下检查，均能随容器等比缩放。768 px 的联机首页在新闻图尚未加载时，页面宽度从 1,949 px 收到 768 px。</li>
+<li><strong>长命令与图库。</strong> <a href="https://dontstarve.huijiwiki.com/wiki/%E5%AF%84%E5%B1%85%E8%9F%B9%E9%9A%90%E5%A3%AB">寄居蟹隐士</a>的长控制台命令需要允许换行，390 px 的手机上，正文可从 579 px 收到 390 px。<a href="https://dontstarve.huijiwiki.com/wiki/%E4%B8%87%E5%9C%A3%E5%A4%9C#%E7%94%BB%E5%BB%8A">万圣夜画廊</a>原来多出的约 25 px 来自竖直居中占位与图片被排成两行。现行布局已换为 flex 居中并隐藏占位；1,366 px 宽的普通 Chrome 中，前 6 张已加载图片距框顶约 1 px，图库修复可撤下。</li>
+<li><strong>实体信息框的大图。</strong> <a href="https://dontstarve.huijiwiki.com/wiki/%E5%B7%A8%E5%9E%8B%E6%BC%A9%E6%B6%A1">巨型漩涡</a>主图设为 360 px，桌面上会把原定 300 px 的信息框撑到 366 px。<a href="https://dontstarve.huijiwiki.com/wiki/%E6%A2%A6%E9%AD%87%E7%96%AF%E7%8C%AA">梦魇疯猪</a>和<a href="https://dontstarve.huijiwiki.com/wiki/%E6%8B%BE%E8%8D%92%E7%96%AF%E7%8C%AA">拾荒疯猪</a>也会把框撑到 324 px。已在 7 个页面复现。局部预览只限制信息框主图行对表格宽度的影响，能让宽图等比缩小，石头的 128 px 主图和 72、64 px 物品栏图标仍保留原尺寸。手机的信息框继续按可用宽度展开。</li>
 <li><strong>需灰机修复。</strong> <a href="https://dontstarve.huijiwiki.com/wiki/%E7%89%B9%E6%AE%8A:%E7%89%88%E6%9C%AC">特殊:版本</a>所用的 <code>skins.dragonhide.special</code> 样式包返回 HTTP 200，内容却是 LESS 编译异常。390 px 下特殊页仍占 1,033 px。先修皮肤包，再看宽表是否需要局部横向滚动。</li></ul></section>
 <section><h2>已经恢复或可以继续用的功能</h2><p><a href="https://dontstarve.huijiwiki.com/wiki/%E5%A8%81%E5%B0%94%E9%80%8A">威尔逊</a>和<a href="https://dontstarve.huijiwiki.com/wiki/%E8%96%87%E6%B4%9B">薇洛</a>都能加技能点，点数从 15 变为 14。<a href="https://dontstarve.huijiwiki.com/wiki/%E7%83%B9%E9%A5%AA">烹饪</a>放入肉和三份浆果会得到肉丸。<a href="https://dontstarve.huijiwiki.com/wiki/%E7%94%9F%E7%89%A9/%E5%8D%95%E6%9C%BA%E7%89%88">生物/单机版</a>与<a href="https://dontstarve.huijiwiki.com/wiki/Project:%E7%8F%8D%E5%AE%9D%E6%A3%80%E7%B4%A2%E5%99%A8">珍宝检索器</a>均能翻到下一页。三个脚本现已能作为 JavaScript 加载，可以撤下昨天建议的迁移工作。</p>
 <p><a href="https://dontstarve.huijiwiki.com/wiki/Special:Version">本站版本</a>为 MediaWiki 1.47.0、Semantic MediaWiki 7.4.1、Semantic Scribunto 3.0.0、Semantic Result Formats 6.0.2；10 月份保留的页面显示核心当时为 1.38.4。ResourceLoader 已支持 ES6，本站小工具保留 <code>const</code> 后能实际运行。现有脚本可以按需沿用。Grid、Flex、自定义属性和 <code>clamp()</code> 能通过本站样式预览。TemplateStyles 未安装。已登录的编辑页能看到源码区、预览和保存控件，并声明了 CodeMirror 组件。<a href="https://www.mediawiki.org/wiki/ResourceLoader/ES6">ES6 支持范围</a> · <a href="https://www.mediawiki.org/wiki/Parsoid/Parser_Unification/Media_structure/FAQ">新版图片结构</a></p>
