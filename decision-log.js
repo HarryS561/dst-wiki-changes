@@ -7,9 +7,9 @@ const ReviewLedger = (() => {
   const outcomes = new Set(['published','already_published','already_public','needs_review','partial','error']);
   const locked = new Set(['claimed','published','already_published','already_public','partial']);
   const validId = value => typeof value==='string' && /^[\da-f-]{20,64}$/i.test(value);
-  function reduce(comments) {
-    const result = Object.create(null);
-    const seen = new Set();
+  function fold(comments, previous) {
+    const result = Object.assign(Object.create(null), previous?.states);
+    const seen = new Set(previous?.seen);
     for(const c of [...comments].sort((a,b)=>a.id-b.id)){
       if(c.user?.id!==owner||c.created_at!==c.updated_at||!c.body?.startsWith(prefix))continue;
       let e;try {e=JSON.parse(c.body.slice(prefix.length));}catch{continue;}
@@ -37,8 +37,9 @@ const ReviewLedger = (() => {
         result[e.blockId]={...old,state:e.status,receipt:e.receipt,ledgerNonce:e.nonce};
       }
     }
-    return result;
+    return {states:result,seen:[...seen]};
   }
+  function reduce(comments) { return fold(comments).states; }
   // Flow definitions are private. The last definition for a current block wins.
   function reviewFlows(index) {
     const group=(id,title)=>({id,title,blocks:[],stale:0});
@@ -92,11 +93,15 @@ const ReviewLedger = (() => {
   function flowOpen(group,states,jobs=[]) {
     return group.stale>0 || (group.blocks.length>0 && (!states || !flowComplete(group.blocks,states,group.id,jobs)));
   }
-  return {reduce,priorDeferral,flowComplete,reviewFlows,selectedFor,flowOpen,encode:event=>prefix+JSON.stringify(event)};
+  return {reduce,fold,priorDeferral,flowComplete,reviewFlows,selectedFor,flowOpen,encode:event=>prefix+JSON.stringify(event)};
 })();
 if(typeof window!=='undefined')window.ReviewLedger=ReviewLedger;
 if(typeof module!=='undefined')module.exports=ReviewLedger;
 if(typeof require!=='undefined'&&require.main===module){
   let input='';process.stdin.setEncoding('utf8');process.stdin.on('data',s=>input+=s);
-  process.stdin.on('end',()=>process.stdout.write(JSON.stringify(ReviewLedger.reduce(JSON.parse(input)))));
+  process.stdin.on('end',()=>{
+    const payload = JSON.parse(input);
+    const result = Array.isArray(payload) ? ReviewLedger.reduce(payload) : ReviewLedger.fold(payload.rows,payload.previous);
+    process.stdout.write(JSON.stringify(result));
+  });
 }

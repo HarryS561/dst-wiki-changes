@@ -155,11 +155,11 @@
     try {
       while(authenticated && pendingRemoteRead) {
         pendingRemoteRead=false;
+        const clock=receiptClock;
         const fresh=await window.reviewStore.loadDecisions();
         if(!authenticated) return;
-        for(const [id,entry] of Object.entries(fresh)) {
-          if(!decisions[id] || decisions[id].commentId<=entry.commentId) decisions[id]=entry;
-        }
+        if(clock!==receiptClock) { pendingRemoteRead=true; continue; }
+        decisions=fresh;
         // A tab that still shows a decision acknowledged by its sibling resumes
         // the first unselected item. Open feedback and historical views stay put.
         if(view==='todo' && queue) {refreshJobs();showTodoFlows();}

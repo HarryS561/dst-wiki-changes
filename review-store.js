@@ -13,9 +13,12 @@
   let index = null;
   const shards = new Map();
   const evidenceFiles = new Map();
+  let decisionCache = null;
+  let pendingRead = Promise.resolve();
 
   function reset() {
     token = '';
+    decisionCache = null;
     commit = '';
     index = null;
     shards.clear();
@@ -232,14 +235,66 @@
 
   async function loadTodos() { return file('todo.json', await latestCommit()); }
 
-  async function comments() {
-    const result=[];
-    for(let page=1;;page++){
-      const batch=await request(discussion+'/comments?per_page=100&page='+page);
-      if(!Array.isArray(batch)) throw new Error('审阅决定无法读取。');
-      result.push(...batch);
-      if(batch.length<100) return result;
+  async function commentRows(since) {
+    const rows = new Map();
+    for (let page=1;;page++) {
+      const params = new URLSearchParams({per_page:100,page});
+      if (since) params.set('since',since);
+      const batch = await request(discussion+'/comments?'+params);
+      if (!Array.isArray(batch)) throw new Error('审阅决定无法读取。');
+      for (const row of batch) {
+        if (!Number.isSafeInteger(row.id) || rows.has(row.id)) return null;
+        rows.set(row.id,row);
+      }
+      if (batch.length < 100) return rows;
     }
+  }
+
+  function sameComment(a,b) {
+    return a.body===b.body && a.created_at===b.created_at && a.updated_at===b.updated_at &&
+      a.user?.id===b.user?.id && a.issue_url===b.issue_url;
+  }
+  async function refreshComments() {
+    const activeToken=token;
+    const cached=decisionCache;
+    for (const since of cached?.since ? [cached.since,null,null] : [null,null]) {
+      const before=await request(discussion);
+      if (!Number.isSafeInteger(before.comments) || before.comments<0) throw new Error('无法验证审阅记录条数。');
+      let batch;
+      try { batch=await commentRows(since); }
+      catch(e) { if(since && e.status===422) continue; throw e; }
+      const after=await request(discussion);
+      if (!batch || before.comments!==after.comments || before.updated_at!==after.updated_at) continue;
+      const rows=since ? new Map(cached.rows) : new Map();
+      const append=[];
+      let replay=!since, high=since ? cached.high : 0, last=since ? cached.last : 0;
+      for (const [id,row] of batch) {
+        const updated=Date.parse(row.updated_at);
+        if (!Number.isFinite(updated)) throw new Error('审阅记录的更新时间无效。');
+        last=Math.max(last,updated);
+        const old=rows.get(id);
+        if (!old || !sameComment(old,row)) {
+          if (old || (since && id<=cached.high)) replay=true;
+          append.push(row);
+          rows.set(id,row);
+        }
+        high=Math.max(high,id);
+      }
+      if (rows.size!==after.comments) continue; // A deletion or a moving pagination boundary requires a full read.
+      const projection = replay ? ledger().fold([...rows.values()]) :
+        (append.length ? ledger().fold(append,cached.projection) : cached.projection);
+      if (token!==activeToken) throw new Error('登录已切换。');
+      decisionCache={rows,projection,high,last,since:last ? new Date(last-1000).toISOString() : null};
+      return decisionCache;
+    }
+    decisionCache=null;
+    throw new Error('审阅记录正在变化，请重试。');
+  }
+  function currentComments() {
+    // Serialize reads: a late response from before a POST must not replace its receipt.
+    const result=pendingRead.then(refreshComments);
+    pendingRead=result.catch(()=>{});
+    return result;
   }
 
   function ledger() {
@@ -247,7 +302,7 @@
     return window.ReviewLedger;
   }
 
-  async function loadDecisions() { return ledger().reduce(await comments()); }
+  async function loadDecisions() { return {...(await currentComments()).projection.states}; }
 
   async function decide(job) {
     const {blockId,version,choice,suggestion,previous,nonce}=job;
@@ -269,11 +324,11 @@
     const body=ledger().encode({type:'choice',blockId,version,choice,suggestion,previous,nonce});
     const created=await request(discussion+'/comments',{method:'POST',body:{body}});
     if(!Number.isSafeInteger(created.id) || created.id<1) throw new Error('GitHub 尚未返回审阅编号。');
-    const rows=await comments();
-    const readback=rows.find(c=>c.id===created.id);
+    const snapshot=await currentComments();
+    const readback=snapshot.rows.get(created.id);
     if(!readback || readback.body!==body || readback.user?.id!==ownerId || readback.created_at!==readback.updated_at ||
        readback.issue_url?.toLowerCase()!==(apiHost+discussion).toLowerCase()) throw new Error('GitHub 保存结果待重新读取。');
-    const applied=ledger().reduce(rows)[blockId];
+    const applied=snapshot.projection.states[blockId];
     if(applied?.nonce!==nonce) throw apiError(409);
     return applied;
   }
