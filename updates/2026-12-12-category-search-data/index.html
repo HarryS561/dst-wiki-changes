@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'self';base-uri 'none';form-action 'none'"><title>分类空表、实体检索与 MongoDB 对照 · 饥荒维基审阅</title><link rel="stylesheet" href="../../site.css"></head>
+<body><a class="skip-link" href="#main">跳到正文</a><div class="top"><header><a class="brand" href="../../">饥荒维基审阅</a></header></div><main id="main" class="wrap">
+<a href="../">全部更新</a><h1>分类空表、实体检索与 MongoDB 对照</h1><time datetime="2026-12-12">2026 年 12 月 12 日</time>
+<p>10:13 UTC 左右，《营地火源》和《巨兽》的联机、单机表都只有表头和空行。实体检索器搜「便携营火」和「石头」各显示 0 项。同一时段直接查询 SMW，可以取回这些实体。</p>
+<h2>现行查询卡在哪里</h2>
+<p>分类查询与两代实体检索器共用反向子对象条件 <code>[[-has subobject::+]]</code>。它在本次分类查询里选中了没有实体名的正文记录。检索再要求这些记录的名称或代码匹配，两个测试词均无结果。同一模块修订下，前一天「石头」还能查到 2 项。尚无站点后台作业记录可确认原因或恢复时间。</p>
+<table><thead><tr><th>分类</th><th>线上可见实体</th><th>只读对照取得的实体</th></tr></thead><tbody><tr><td>营地火源（联机／单机）</td><td>0／0</td><td>10／9</td></tr><tr><td>巨兽（联机／单机）</td><td>0／0</td><td>41／16</td></tr></tbody></table>
+<p>对照先按分类、版本、名称和 prefab 找候选，再向所属页面查询其当前列出的子对象，逐条比对完整 ID。单机营地火源的 16 个候选中，9 个能在所属页面得到确认；天体英雄的三种形态都保留了。按同一方法核对搜索结果，「便携营火」有物品与建筑两项，「石头」有石头与绝望石头盔两项。以上是对照查询结果，正式模块尚未更改。</p>
+<p><a href="https://dontstarve.huijiwiki.com/index.php?oldid=223090">分类查询模块</a> · <a href="https://dontstarve.huijiwiki.com/index.php?oldid=223100">新版检索模块</a> · <a href="https://dontstarve.huijiwiki.com/index.php?oldid=168845">旧版检索模块</a></p>
+<h2>先用营地火源检验 MongoDB</h2>
+<p>从维基原生「营地火源」分类的 16 个正文页出发，找到 13 个联机自动信息框实体代码。读取这些代码对应的现有 JSON，带 <code>campfire</code> 标记的恰好是 SMW 对照中的 10 个实体，含高、矮兔灯的建筑形态。这项对照验证了当前样本的原始数据覆盖。</p>
+<p>上线前还要补正文给出的名称、分类增删和正确跳转位置。本站现有 MongoDB 物品查询已能把 <code>portablefirepit_item</code> 显示为「便携营火」，但用建筑代码 <code>portablefirepit</code> 时仍生成不存在的英文标题链接。同一正文中的物品与建筑需要各自对应正确位置。</p>
+<p>建议先改善现行查询，在两个样本分类及两代检索器核对显示、分页和链接。同时让 MongoDB 生成一份《营地火源》对照列表；等单机、联机与正文手工覆盖都对得上，再决定是否切换。</p>
+<p><a href="https://dontstarve.huijiwiki.com/index.php?oldid=217876">便携营火建筑数据</a> · <a href="https://dontstarve.huijiwiki.com/index.php?oldid=222972">便携营火正文</a> · <a href="https://dontstarve.huijiwiki.com/index.php?oldid=221632">信息框的分类覆盖规则</a> · <a href="https://huijiwiki.com/wiki/帮助:模块/MongoDB函数">灰机 MongoDB 文档</a></p>
+</main></body></html>

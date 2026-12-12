@@ -1,5 +1,10 @@
 [
   {
+    "date": "2026-12-12",
+    "title": "分类空表、实体检索与 MongoDB 对照",
+    "path": "2026-12-12-category-search-data/"
+  },
+  {
     "date": "2026-12-11",
     "title": "灰机升级后还要改什么",
     "path": "2026-12-11-platform-recheck/"
