@@ -1,6 +1,11 @@
 [
   {
     "date": "2026-12-12",
+    "title": "按附近地皮和生成物反查群系",
+    "path": "2026-12-12-biomes/"
+  },
+  {
+    "date": "2026-12-12",
     "title": "分类空表、实体检索与 MongoDB 对照",
     "path": "2026-12-12-category-search-data/"
   },
