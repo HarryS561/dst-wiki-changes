@@ -4,6 +4,7 @@
   const prefix = 'dst-wiki-review:v2:';
   const pending = prefix + 'pending:';
   const draft = prefix + 'draft:';
+  const editDraft = prefix + 'edits:';
   const listeners = new Set();
   let sequence = 0;
   function notify(remoteRemoval=false) { for (const fn of listeners) fn(remoteRemoval); }
@@ -24,16 +25,24 @@
   function remove(ids) {
     for (const id of ids) localStorage.removeItem(pending+id);
   }
-  function enqueue(block,choice,suggestion,previous,replaced=[]) {
+  function enqueue(block,choice,suggestion,previous,replaced=[],edits) {
     const at=Math.max(Date.now(),sequence+1,...jobs().map(j=>j.at+1));
     const job={blockId:block.id,version:block.version,flow:block.flow||'main',choice,suggestion,previous,
       nonce:crypto.randomUUID(),at,state:'waiting'};
+    if(choice==='amend') {
+      if(!window.ReviewLedger.validEdits(edits)) throw Error('改文格式或长度无效。');
+      job.edits=edits;
+    }
     if(block.reviewFor) {
       job.reviewVersion=block.reviewFor.previousVersion;
       job.reviewNonce=block.reviewFor.previousNonce||null;
     }
     // Put the new intent on disk before cleaning up an older conflict.
     store(job);
+    if(choice==='approve'||choice==='amend') {
+      const key=editDraft+block.id+':'+block.version;
+      if(localStorage.getItem(key)===JSON.stringify(edits||[])) localStorage.removeItem(key);
+    }
     remove(replaced);
     sequence=at;
     notify();
@@ -56,6 +65,14 @@
   }
   function getDraft(id,version) { return localStorage.getItem(draft+id+':'+version); }
   function setDraft(id,version,text) { localStorage.setItem(draft+id+':'+version,text); }
+  function getEdits(block) {
+    return JSON.parse(localStorage.getItem(editDraft+block.id+':'+block.version));
+  }
+  function setEdits(block,edits) {
+    const key=editDraft+block.id+':'+block.version;
+    if(edits===null) localStorage.removeItem(key);
+    else localStorage.setItem(key,JSON.stringify(edits));
+  }
   function next(records) {
     // Decisions for the same block form an immutable previous-nonce chain.
     // A failed or conflicting predecessor must be reconciled before its successors.
@@ -73,6 +90,6 @@
   window.addEventListener('storage',e=>{
     if(!e.key || e.key.startsWith(pending)) notify(Boolean(e.oldValue && !e.newValue));
   });
-  window.reviewOutbox=Object.freeze({jobs,enqueue,mark,acknowledge,discard,next,retry,getDraft,setDraft,
+  window.reviewOutbox=Object.freeze({jobs,enqueue,mark,acknowledge,discard,next,retry,getDraft,setDraft,getEdits,setEdits,
     changed:fn=>listeners.add(fn)});
 })();

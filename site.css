@@ -2,6 +2,15 @@
 .login-dialog{width:min(430px,calc(100% - 24px));max-height:calc(100% - 24px);padding:19px 21px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}.login-dialog::backdrop{background:rgba(29,41,33,.48)}.login-dialog h2{margin-top:0}.login-dialog label{display:block}.login-dialog input[type=password]{width:100%;border:1px solid #9caa9e;border-radius:4px;padding:6px 8px}.login-dialog .remember{display:flex;align-items:center;gap:6px;padding:11px 0}.login-dialog input[type=checkbox]{width:17px;height:17px}
 .sources .source-link{display:inline-block;margin-right:12px;padding-block:6px}.source-code{border:0}.note .source-code summary{width:100%;overflow-wrap:anywhere;padding:6px 0}.source-code pre{font-size:.86rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border-left:2px solid var(--line);margin:0 0 8px;padding:9px;max-height:22rem;overflow:auto}
 
+.item-head,.item-tools{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px}
+.item-head{justify-content:space-between}
+.item-head h3{margin:0}
+.original-page,.item-tools .textbtn{font-size:.9rem;font-weight:400;padding-block:5px}
+.original-page::after{content:" ↗"}
+.item-tools .textbtn{min-height:36px}
+.diff-item textarea{display:block;line-height:1.65;margin:6px 0 10px}
+.diff-item .meta{margin:6px 0 0}
+.item-action:disabled,.sticky button:disabled,.review-trail button:disabled,.withdraw:disabled{cursor:default}
 .sync-panel,.review-trail{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.88rem}.sync-panel{min-height:24px;margin-bottom:4px}.sync-panel .error,.conflict-note{color:#8b3329}.review-note,.conflict-note{border-left:2px solid #a5ada4;padding:4px 10px;white-space:pre-wrap;overflow-wrap:anywhere}.review-trail button,.sync-panel button{min-height:32px}.review-trail:empty{display:none}
 .flow-list{list-style:none;padding:0}.flow-list li{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;border-top:1px solid var(--line)}.flow-list a{display:inline-block;padding:10px 0;overflow-wrap:anywhere}.flow-list .meta{padding:4px 0}
 

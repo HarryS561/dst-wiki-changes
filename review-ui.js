@@ -14,6 +14,7 @@
   let decisions = Object.create(null);
   let stagedSkipped = null;
   let editingNote = false;
+  let editingItem = null;
   const box = view==='review' ? window.reviewOutbox : null;
   const syncPanel= document.createElement('aside');
   syncPanel.className='sync-panel';syncPanel.hidden=true;syncPanel.setAttribute('aria-live','polite');
@@ -45,6 +46,10 @@
   function link(label, url, style = '') {
     const node = element('a', label, style);
     node.href = url;
+    if (node.origin !== location.origin) {
+      node.target = '_blank';
+      node.rel = 'noopener noreferrer';
+    }
     return node;
   }
 
@@ -163,7 +168,7 @@
         // A tab that still shows a decision acknowledged by its sibling resumes
         // the first unselected item. Open feedback and historical views stay put.
         if(view==='todo' && queue) {refreshJobs();showTodoFlows();}
-        else if(queue && !targetId && !editingNote && ((!current && firstAvailable()) ||
+        else if(queue && !targetId && !editingNote && !editingItem && ((!current && firstAvailable()) ||
             (current && activeDecision(current) && !skippedMode))) await showReview();
         else showSync();
       }
@@ -240,10 +245,11 @@
     return candidates.find(b=>decisions[b.id]?.choice!=='reject') || candidates[0];
   }
 
-  function firstAvailable(previousId) {
+  function firstAvailable(previousId, restore) {
     if (targetId) return queue.blocks.find(b=>b.id===targetId);
-    if (!skippedMode) return nextUndecided(previousId);
+    if (!skippedMode) return restore && !activeDecision(restore) ? restore : nextUndecided(previousId);
     if (!stagedSkipped) stagedSkipped = queue.blocks.filter(b => activeDecision(b)?.choice === 'skip').map(b => b.id);
+    if (restore && stagedSkipped.includes(restore.id) && activeDecision(restore)?.choice==='skip') return restore;
     const byId = new Map(queue.blocks.map(b => [b.id, b]));
     for (const id of stagedSkipped) {
       const block = byId.get(id);
@@ -254,6 +260,7 @@
 
   function displayLogin() {
     authenticated=false;syncPanel.hidden=true;
+    editingItem=null;
     clearWork();
     account.replaceChildren();
     work.append(element('h1', title), element('p', '登录后可查看私人审阅记录。', 'muted'));
@@ -304,8 +311,11 @@
     work.append(element('h1', title), status(reasonText(e), true), button('重新读取', start));
   }
 
-  async function start() {
+  async function start(resume = false) {
     const version = ++generation;
+    const visible = resume === true ? current : null;
+    const serial = renderSerial;
+    const prior = visible && activeDecision(visible);
     work.setAttribute('aria-busy', 'true');
     try {
       const store = window.reviewStore;
@@ -323,6 +333,10 @@
       const readContent = view === 'todo' && typeof store.loadTodos === 'function' ? store.loadTodos() : store.loadQueue();
       const [data,saved,todoIndex]=await Promise.all([readContent,store.loadDecisions(),view==='todo'?store.loadQueue():null]);
       if (version !== generation) return;
+      if (visible && (serial !== renderSerial || editingNote || editingItem)) {
+        work.removeAttribute('aria-busy');
+        return;
+      }
       if (!data || (view === 'review' && !Array.isArray(data.blocks))) throw new Error('审阅清单暂时无法读取。');
       flows=window.ReviewLedger.reviewFlows(view==='review'?data:todoIndex);
       if(view==='review') {
@@ -353,11 +367,29 @@
           box.retry();
         }
         showSync();
-        await showReview(false,trail[cursor]);
+        // A visible block is still being read. Only a choice advances the trail.
+        const back=performance.getEntriesByType('navigation')[0]?.type==='back_forward';
+        const pinned=valid.get(current?.id || (back && history.state?.reviewBlock));
+        const decision=pinned && activeDecision(pinned);
+        if (visible && pinned?.version===visible.version &&
+            prior?.nonce===decision?.nonce && prior?.state===decision?.state &&
+            pinned.reviewFor?.previousNonce===visible.reviewFor?.previousNonce) {
+          work.removeAttribute('aria-busy');
+          return;
+        }
+        const previous=valid.get(trail[cursor]);
+        await showReview(false,previous && activeDecision(previous) ? previous.id : undefined,pinned);
         pump();
       }
     } catch (e) {
-      if (version === generation) offerRetry(e);
+      if (version !== generation) return;
+      if (visible && authenticated && e.status!==401) {
+        if (serial!==renderSerial) return;
+        work.removeAttribute('aria-busy');
+        syncPanel.hidden=false;
+        syncPanel.replaceChildren(element('span','未能刷新，仍显示上次读取的内容。','error'),
+          button('重新读取',()=>start(true),'textbtn'));
+      } else offerRetry(e);
     }
   }
 
@@ -477,14 +509,106 @@
     details.append(open,result);
   }
 
-  function showItem(item, block) {
+  function itemEditor(block, selection, locked, onApprove) {
+    const submitted=selection?.version===block.version ? selection.edits || [] : [];
+    const draft=locked ? null : box.getEdits(block);
+    const changes=new Map((draft ?? submitted).map(e=>[e.id,e.after]));
+    const edits=()=>block.items.filter(item=>changes.has(item.id)).map(({id})=>({id,after:changes.get(id)}));
+    const isDraft=next=>JSON.stringify(next)!==JSON.stringify(submitted);
+    const hint=status('');
+    const approve=button('同意',onApprove,'action primary');
+    function refresh() {
+      approve.textContent=changes.size ? '同意修改' : '同意';
+      hint.textContent=!isDraft(edits()) ? '' : changes.size ?
+        '本机草稿已修改 '+changes.size+' 条，点「同意修改」提交整块。' : '已恢复原建议，点「同意」提交整块。';
+    }
+    function update(item,after) {
+      if(after===item.before) return '修改后与原文相同，请调整文字或取消编辑。';
+      const previous=changes.get(item.id);
+      if(after===item.after) changes.delete(item.id);
+      else changes.set(item.id,after);
+      const next=edits();
+      const invalid=next.length && !window.ReviewLedger.validEdits(next);
+      try {
+        if(invalid) throw Error();
+        box.setEdits(block,isDraft(next) ? next : null);
+      } catch {
+        if(previous===undefined) changes.delete(item.id);
+        else changes.set(item.id,previous);
+        return invalid ? '请检查改文内容及长度，整块修改过长时请缩短。' : '本机无法保存修改，请保留本页后重试。';
+      }
+      refresh();
+      return '';
+    }
+    refresh();
+    return {changes,edits,locked,update,hint,approve};
+  }
+
+  function setEditingItem(field) {
+    editingItem=field;
+    for(const b of work.querySelectorAll('.item-action,.actions.sticky button,.withdraw,.review-trail button,.feedback button')) {
+      b.disabled=Boolean(field);
+    }
+  }
+
+  function showItem(item, block, editor) {
     const article = element('article', null, 'diff-item');
     const heading = element('h3', item.title || block.title);
     if (item.number != null) heading.append(element('span', '#' + item.number, 'diff-number'));
-    const [left, right] = segments(item);
+    const head=element('div',null,'item-head');
+    head.append(heading);
+    if (Number.isSafeInteger(item.base_revision) && item.base_revision>0) {
+      const url='https://dontstarve.huijiwiki.com/index.php?oldid='+item.base_revision;
+      const original=link('查看原始页面',url,'original-page');
+      original.title='在新标签页查看修订 '+item.base_revision;
+      head.append(original);
+    }
     const pair = element('div', null, 'pair');
-    pair.append(diffSide('原文', left, false), diffSide('建议改为', right, true));
-    article.append(heading, pair);
+    function draw() {
+      const changed=editor.changes.has(item.id);
+      const after=changed ? editor.changes.get(item.id) : item.after;
+      const [left,right]=changed ? calculatedSegments(item.before,after) : segments(item);
+      const suggestion=diffSide(changed?'修改后':'建议改为',right,true);
+      pair.replaceChildren(diffSide('原文',left,false),suggestion);
+      if (editor.locked) return;
+      const tools=suggestion.firstElementChild;
+      tools.classList.add('item-tools');
+      const edit=button('编辑',open,'textbtn item-action');
+      const error=status('',true);
+      tools.append(edit);
+      if (changed) tools.append(button('恢复原建议',()=>commit(item.after),'textbtn item-action'));
+      suggestion.append(error);
+      function finish() {
+        setEditingItem(null);
+        draw();
+        pair.querySelector('.item-action').focus({preventScroll:true});
+      }
+      function commit(value) {
+        error.textContent=editor.update(item,value);
+        if (!error.textContent) finish();
+      }
+      function open() {
+        if(editingItem) {editingItem.focus();return;}
+        const field=element('textarea');
+        field.setAttribute('aria-label','编辑建议改文 '+(item.number ?? item.title));
+        field.value=after;
+        field.rows=Math.min(16,Math.max(3,Math.ceil(suggestion.querySelector('.diff').offsetHeight/26)+1));
+        field.spellcheck=false;
+        const actions=element('div',null,'actions');
+        actions.append(button('保存修改',()=>commit(field.value),'action primary'),button('取消',finish));
+        suggestion.replaceChildren(element('div','编辑建议改文','label'),field,actions,
+          element('p','保存到本机，整块同意后才会提交。','meta'),error);
+        setEditingItem(field);
+        field.addEventListener('keydown',event=>{
+          if(event.isComposing) return;
+          if(event.key==='Escape') finish();
+          if(event.key==='Enter' && (event.ctrlKey||event.metaKey)) commit(field.value);
+        });
+        field.focus();
+      }
+    }
+    draw();
+    article.append(head, pair);
     const details = element('details', null, 'note');
     details.append(element('summary','说明'));
     if (item.reason) details.append(element('p',item.reason));
@@ -507,12 +631,14 @@
     return group.title+(complete?'临时审阅已结束':'选择等待同步');
   }
 
-  async function showReview(move = false, previousId) {
+  async function showReview(move = false, previousId, restore = null) {
     const serial=++renderSerial;
+    editingItem=null;
     clearWork();
     const {total,deferred} = countState();
-    let block = firstAvailable(previousId);
+    let block = firstAvailable(previousId,restore);
     current = block || null;
+    if (!targetId) history.replaceState(block ? {reviewBlock:block.id} : null,'');
     recordVisit(block?.id || targetId || null);
     if (block && !Array.isArray(block.items)) {
       const stamp = generation;
@@ -522,7 +648,7 @@
         const data = await window.reviewStore.loadBlock(block);
         if (stamp !== generation || serial!==renderSerial) return;
         if (!data || data.id !== block.id || data.version !== block.version || !Array.isArray(data.items)) throw new Error('这块审阅内容已有更新，请重新读取。');
-        block = {...data,flow,reviewFor:block.reviewFor};
+        block = {...block,...data,flow,reviewFor:block.reviewFor};
         current = block;
         clearWork();
       } catch (e) {
@@ -569,7 +695,7 @@
       const existing=activeDecision(block);
       const saved=decisions[block.id];
       const correcting=conflictReview===block.id;
-      const choiceLabel={approve:'同意',skip:'跳过',reject:'反对'};
+      const choiceLabel={approve:existing?.edits?'同意修改':'同意',amend:'同意修改',skip:'跳过',reject:'反对'};
       if (targetId && existing && !correcting) work.append(element('p','已选'+choiceLabel[existing.choice],'meta'));
       if (correcting) addConflict(block);
       const legacy=block.legacyNotes||[];
@@ -589,9 +715,12 @@
       } else if(targetId && existing?.choice==='reject' && remembered) {
         work.append(element('p','反对批注　'+remembered,'review-note'));
       }
+      const locked=saved && (saved.state==='claimed' || (saved.version===block.version &&
+          ['published','already_published','already_public','partial'].includes(saved.state)));
+      const editor=itemEditor(block,locked ? saved : pending ?? saved,locked,()=>save('approve',''));
       const spaceEdits = block.items.filter(item => item.id.startsWith('spacing-'));
       for (const item of block.items) {
-        if (!item.id.startsWith('spacing-')) work.append(showItem(item,block));
+        if (!item.id.startsWith('spacing-')) work.append(showItem(item,block,editor));
       }
       if (spaceEdits.length) {
         const spacingSummary = element('details',null,'note');
@@ -600,16 +729,16 @@
         spacingSummary.addEventListener('toggle',() => {
           if (!spacingSummary.open || built) return;
           built = true;
-          for (const item of spaceEdits) spacingSummary.append(showItem(item,block));
+          for (const item of spaceEdits) spacingSummary.append(showItem(item,block,editor));
         });
+        if(spaceEdits.some(item=>editor.changes.has(item.id))) spacingSummary.open=true;
         work.append(spacingSummary);
       }
       const forward=cursor+1<trail.length ? queue.blocks.find(b=>b.id===trail[cursor+1]) : null;
       const next=forward || (skippedMode ? queue.blocks.find(b=>b.id!==block.id && activeDecision(b)?.choice==='skip') :
         nextUndecided(block.id));
       if(next) window.reviewStore.loadBlock(next).catch(()=>{});
-      if (saved && (saved.state==='claimed' || (saved.version===block.version &&
-          ['published','already_published','already_public','partial'].includes(saved.state)))) {
+      if (locked) {
         work.append(link('继续审阅',flowUrl(),'button'));
         if(move) focusTitle();
         return;
@@ -633,19 +762,18 @@
         catch(e) { result.textContent='批注尚未保存在本机，请保留本页。'; }
       });
       const actions = element('div',null,'actions sticky');
-      const approve = button('同意',()=>save('approve',''),'action primary');
       const skip = button('跳过',()=>save('skip',''));
       const reject = button('反对',()=>{
         editingNote=true;
         actions.hidden=true;feedback.hidden=false;input.focus();
       },'action reject');
-      actions.append(approve,skip,reject);
+      actions.append(editor.approve,skip,reject);
       const result = status('');
-      work.append(feedback,result,actions);
-      if(existing && !correcting) work.append(button('撤回选择',()=>save('withdraw',''),'textbtn'));
+      work.append(editor.hint,feedback,result,actions);
+      if(existing && !correcting) work.append(button('撤回选择',()=>save('withdraw',''),'textbtn withdraw'));
       if(editingNote) {feedback.hidden=false;actions.hidden=true;}
       function save(choice,suggestion) {
-        if(busy || !current || current.id!==block.id || serial!==renderSerial) return;
+        if(busy || editingItem || !current || current.id!==block.id || serial!==renderSerial) return;
         const related=box.jobs().filter(j=>j.blockId===block.id);
         const conflicted=related.some(j=>j.state==='conflict');
         if(conflicted && !correcting) {
@@ -654,7 +782,8 @@
         }
         const previous=conflicted ? seenCloudNonce : seenNonce;
         try {
-          box.enqueue({...block,flow},choice,suggestion.trim(),previous,conflicted?related.map(j=>j.nonce):[]);
+          const edits=choice==='approve' && editor.changes.size ? editor.edits() : undefined;
+          box.enqueue({...block,flow},edits?'amend':choice,suggestion.trim(),previous,conflicted?related.map(j=>j.nonce):[],edits);
         } catch(error) {
           result.textContent='本机未能保存这个选择，请保留本页后重试。';
           return;
@@ -677,10 +806,12 @@
     if(!related.length) return;
     const last=related.at(-1);
     const remote=decisions[conflictReview];
-    const labels={approve:'同意',skip:'跳过',reject:'反对',withdraw:'撤回'};
+    const labels={approve:'同意',amend:'同意修改',skip:'跳过',reject:'反对',withdraw:'撤回'};
     const p=element('div',null,'conflict-note');
     p.append(element('p', '本机待发：'+labels[last.choice]+(last.suggestion?'　'+last.suggestion:'')));
+    for(const edit of last.edits||[]) p.append(element('p',edit.id+'　'+edit.after));
     if(remote) p.append(element('p','云端选择：'+labels[remote.choice]+(remote.suggestion?'　'+remote.suggestion:'')));
+    for(const edit of remote?.edits||[]) p.append(element('p',edit.id+'　'+edit.after));
     if(block && block.version!==last.version) p.append(element('p','本页已换版，请核对当前改文。'));
     p.append(button('撤回本机待发选择',async()=>{
       for(const j of related) if(j.choice==='reject' && j.suggestion) box.setDraft(j.blockId,j.version,j.suggestion);
@@ -751,11 +882,11 @@
     }
   }
 
-  // Refresh the authoritative state when returning from another tab or device;
-  // keep an unfinished rejection note visible until it is submitted or cancelled.
-  document.addEventListener('visibilitychange',()=>{
-    if (document.visibilityState==='visible' && !busy && !editingNote && !pumping) start();
-  });
-  window.addEventListener('pageshow',e=>{if (e.persisted && !busy && !editingNote && !pumping) start();});
+  function resume() {
+    if (document.visibilityState==='visible' && !busy && !editingNote && !editingItem && !pumping &&
+        !work.hasAttribute('aria-busy')) start(true);
+  }
+  document.addEventListener('visibilitychange',resume);
+  window.addEventListener('pageshow',e=>{if(e.persisted) resume();});
   start();
 })();

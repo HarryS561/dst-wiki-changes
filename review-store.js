@@ -305,13 +305,17 @@
   async function loadDecisions() { return {...(await currentComments()).projection.states}; }
 
   async function decide(job) {
-    const {blockId,version,choice,suggestion,previous,nonce}=job;
-    if(!['approve','reject','skip','withdraw'].includes(choice) || typeof suggestion!=='string' ||
+    const {blockId,version,choice,suggestion,previous,nonce,edits}=job;
+    if(!['approve','amend','reject','skip','withdraw'].includes(choice) || typeof suggestion!=='string' ||
+       (choice==='amend' ? !ledger().validEdits(edits) : edits!==undefined) ||
        (choice!=='reject' && suggestion) || suggestion.length>2000 || !/^[a-f0-9-]{36}$/.test(nonce))
       throw new Error('选择或建议无效。');
     const [latest,old]=await Promise.all([loadQueue(),loadDecisions()]);
     const prior=old[blockId];
-    if(prior?.nonce===nonce && prior.version===version && prior.choice===choice && prior.suggestion===suggestion) return prior;
+    const matches=state=>state?.nonce===nonce && state.version===version &&
+      state.choice===(choice==='amend'?'approve':choice) && state.suggestion===suggestion &&
+      JSON.stringify(state.edits)===JSON.stringify(edits);
+    if(matches(prior)) return prior;
     const row=ledger().reviewFlows(latest).byId.get(blockId);
     const member=row?.reviewFor;
     if((row?.flow||'main')!==(job.flow||'main') ||
@@ -321,7 +325,11 @@
     if((choice==='withdraw' && (prior?.version!==version || prior.state==='withdrawn')) || !latest.blocks.some(b=>b.id===blockId && b.version===version) ||
        (prior?.nonce ?? null)!==previous || prior?.state==='claimed' ||
        (prior?.version===version && ['published','already_published','already_public','partial'].includes(prior.state))) throw apiError(409);
-    const body=ledger().encode({type:'choice',blockId,version,choice,suggestion,previous,nonce});
+    if(edits) {
+      const block=await loadBlock(row);
+      if(edits.some(e=>!block.items.some(i=>i.id===e.id && i.before!==e.after && i.after!==e.after))) throw apiError(409);
+    }
+    const body=ledger().encode({type:'choice',blockId,version,choice,suggestion,previous,nonce,edits});
     const created=await request(discussion+'/comments',{method:'POST',body:{body}});
     if(!Number.isSafeInteger(created.id) || created.id<1) throw new Error('GitHub 尚未返回审阅编号。');
     const snapshot=await currentComments();
@@ -329,7 +337,7 @@
     if(!readback || readback.body!==body || readback.user?.id!==ownerId || readback.created_at!==readback.updated_at ||
        readback.issue_url?.toLowerCase()!==(apiHost+discussion).toLowerCase()) throw new Error('GitHub 保存结果待重新读取。');
     const applied=snapshot.projection.states[blockId];
-    if(applied?.nonce!==nonce) throw apiError(409);
+    if(!matches(applied)) throw apiError(409);
     return applied;
   }
 

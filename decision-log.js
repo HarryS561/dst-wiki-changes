@@ -3,10 +3,17 @@
 const ReviewLedger = (() => {
   const prefix = 'DST-WIKI-REVIEW/1\n';
   const owner = 56443591;
-  const choices = new Set(['approve', 'skip', 'reject', 'withdraw']);
+  const choices = new Set(['approve', 'amend', 'skip', 'reject', 'withdraw']);
   const outcomes = new Set(['published','already_published','already_public','needs_review','partial','error']);
   const locked = new Set(['claimed','published','already_published','already_public','partial']);
   const validId = value => typeof value==='string' && /^[\da-f-]{20,64}$/i.test(value);
+  // An older client must never interpret a modified approval as approval of the original text.
+  function validEdits(edits) {
+    return Array.isArray(edits) && edits.length>0 && edits.every(e=>
+      e && Object.keys(e).length===2 && typeof e.id==='string' && e.id.length>0 &&
+      typeof e.after==='string' && !/[\0\r]/.test(e.after)) &&
+      new Set(edits.map(e=>e.id)).size===edits.length && JSON.stringify(edits).length<=60000;
+  }
   function fold(comments, previous) {
     const result = Object.assign(Object.create(null), previous?.states);
     const seen = new Set(previous?.seen);
@@ -18,12 +25,17 @@ const ReviewLedger = (() => {
       const old=result[e.blockId];
       if(e.type==='choice'){
         if(!choices.has(e.choice)||typeof e.suggestion!=='string'||e.suggestion.length>5000||(e.choice!=='reject'&&e.suggestion))continue;
+        if(e.choice==='amend' ? !validEdits(e.edits) : e.edits!==undefined)continue;
         if(old?.state==='claimed'||(old?.version===e.version&&locked.has(old.state)))continue;
         if(e.choice==='withdraw' && (old?.version!==e.version || old.state==='withdrawn'))continue;
         if((e.previous??null)!==(old?.nonce??null))continue;
         const rejections=old?.priorRejections||[];
         const priorRejections=old?.choice==='reject'?[...rejections,old.nonce]:rejections;
         result[e.blockId]={priorRejections,version:e.version,choice:e.choice,suggestion:e.suggestion,lastRejection:e.choice==='reject'?e.suggestion:(old?.version===e.version?old.lastRejection:undefined),nonce:e.nonce,state:e.choice==='withdraw'?'withdrawn':'decided',commentId:c.id};
+        if(e.choice==='amend') {
+          result[e.blockId].choice='approve';
+          result[e.blockId].edits=e.edits;
+        }
       }else if(e.type==='claim'){
         if(!validId(e.claimId)||old?.version!==e.version||old.choice!=='approve'||old.state!=='decided'||e.previous!==old.nonce)continue;
         result[e.blockId]={...old,state:'claimed',claimId:e.claimId,ledgerNonce:e.nonce};
@@ -69,7 +81,7 @@ const ReviewLedger = (() => {
     return {groups,byId};
   }
   function selectedFor(block,state) {
-    if(!state || state.version!==block.version || !['approve','reject','skip'].includes(state.choice)) return false;
+    if(!state || state.version!==block.version || !['approve','amend','reject','skip'].includes(state.choice)) return false;
     const m=block.reviewFor;
     if(!m) return true;
     if(state.at && (state.flow!==block.flow || state.reviewVersion!==m.previousVersion || state.reviewNonce!==(m.previousNonce||null))) return false;
@@ -93,7 +105,7 @@ const ReviewLedger = (() => {
   function flowOpen(group,states,jobs=[]) {
     return group.stale>0 || (group.blocks.length>0 && (!states || !flowComplete(group.blocks,states,group.id,jobs)));
   }
-  return {reduce,fold,priorDeferral,flowComplete,reviewFlows,selectedFor,flowOpen,encode:event=>prefix+JSON.stringify(event)};
+  return {reduce,fold,validEdits,priorDeferral,flowComplete,reviewFlows,selectedFor,flowOpen,encode:event=>prefix+JSON.stringify(event)};
 })();
 if(typeof window!=='undefined')window.ReviewLedger=ReviewLedger;
 if(typeof module!=='undefined')module.exports=ReviewLedger;
