@@ -15,7 +15,9 @@
   let stagedSkipped = null;
   let editingNote = false;
   let editingItem = null;
-  const box = view==='review' ? window.reviewOutbox : null;
+  const box = window.reviewOutbox;
+  // A dashboard may finish choices pending on arrival, without taking new work from another tab.
+  let todoPending = new Set();
   const syncPanel= document.createElement('aside');
   syncPanel.className='sync-panel';syncPanel.hidden=true;syncPanel.setAttribute('aria-live','polite');
   if (box) work.before(syncPanel);
@@ -131,7 +133,7 @@
   }
 
   function showSync() {
-    const jobs=localJobs.filter(j=>(flows?.byId.get(j.blockId)?.flow || (!flows?.byId.has(j.blockId) && j.flow) || 'main')===flow);
+    const jobs=view==='todo' ? localJobs : localJobs.filter(j=>(flows?.byId.get(j.blockId)?.flow || (!flows?.byId.has(j.blockId) && j.flow) || 'main')===flow);
     const end=work.querySelector('[data-flow-end]');
     if(end && queue) end.textContent=flowEndTitle(jobs);
     syncPanel.hidden=!authenticated || !box || (!jobs.length && !recentSync);
@@ -140,9 +142,13 @@
     const bad=jobs.find(j=>j.state==='conflict');
     const failed=jobs.find(j=>j.state==='error');
     const label = bad ? '有选择需要核对' : failed ? '待重试 · '+(failed.message || '选择已保存在本机') :
-      jobs.length ? jobs.length+' 项待同步' : '已同步';
+      jobs.length ? (end ? '已保存在本机，可以直接返回待办。' : jobs.length+' 项待同步') : '已同步';
     syncPanel.append(element('span',label,bad||failed?'error':'meta'));
-    if(failed) syncPanel.append(button('重试',()=>{box.retry();pump();},'textbtn'));
+    if(failed) syncPanel.append(button('重试',retryPending,'textbtn'));
+    if(bad && view==='todo') {
+      syncPanel.append(link('查看冲突','../review/?block='+encodeURIComponent(bad.blockId)));
+      return;
+    }
     if(bad) syncPanel.append(button('查看冲突',async()=>{
       conflictReview=bad.blockId;
       editingNote=false;
@@ -167,7 +173,7 @@
         decisions=fresh;
         // A tab that still shows a decision acknowledged by its sibling resumes
         // the first unselected item. Open feedback and historical views stay put.
-        if(view==='todo' && queue) {refreshJobs();showTodoFlows();}
+        if(view==='todo' && queue) {refreshJobs();showTodoFlows();showSync();}
         else if(queue && !targetId && !editingNote && !editingItem && ((!current && firstAvailable()) ||
             (current && activeDecision(current) && !skippedMode))) await showReview();
         else showSync();
@@ -180,8 +186,15 @@
     if(!authenticated || !box) return;
     refreshJobs();
     showSync();
+    if(view==='todo' && !remoteRemoval) showTodoFlows();
     if(remoteRemoval) reconcileOtherTab();
-    if(!pumping && navigator.onLine && box.next(localJobs)) queueMicrotask(pump);
+    if(view==='review' && !pumping && navigator.onLine && box.next(localJobs)) queueMicrotask(pump);
+  }
+
+  function retryPending() {
+    if(view==='todo') todoPending=new Set(box.jobs().map(j=>j.nonce));
+    box.retry();
+    pump();
   }
 
   async function pump() {
@@ -190,7 +203,8 @@
     try {
       async function drain() {
         while(authenticated && navigator.onLine) {
-          const job=box.next(box.jobs());
+          const records=box.jobs();
+          const job=box.next(view==='todo' ? records.filter(j=>todoPending.has(j.nonce)) : records);
           if(!job) break;
           inFlight=job;
           try {
@@ -198,7 +212,7 @@
             if(receipt.nonce!==job.nonce || receipt.version!==job.version) throw new Error('保存结果待核对。');
             decisions[job.blockId]=receipt;
             receiptClock++;
-            if(queue?.blocks.some(b=>b.id===job.blockId)) recentSync=true;
+            if(view==='todo' || queue?.blocks.some(b=>b.id===job.blockId)) recentSync=true;
             box.acknowledge(job);
           } catch(error) {
             const conflict=Number(error.status)===409 || Number(error.status)===412;
@@ -211,19 +225,13 @@
       else await drain();
     } finally {
       pumping=false;
-      if(authenticated) { refreshJobs(); showSync(); }
+      if(authenticated) { refreshJobs(); showSync(); if(view==='todo') showTodoFlows(); }
     }
   }
   if(box) {
     box.changed(changed);
-    window.addEventListener('online',()=>{if(authenticated){box.retry();pump();}});
-  }
-
-  if(view==='todo') {
-    window.reviewOutbox.changed(remoteRemoval=>{
-      if(!authenticated || !queue) return;
-      if(remoteRemoval) reconcileOtherTab();
-      else {refreshJobs();showTodoFlows();}
+    window.addEventListener('online',()=>{
+      if(authenticated && (view==='review' || box.jobs().some(j=>todoPending.has(j.nonce)))) retryPending();
     });
   }
 
@@ -355,7 +363,12 @@
       else for (const [id,row] of Object.entries(saved||{})) {
         if(!decisions[id] || decisions[id].commentId<=row.commentId) decisions[id]=row;
       }
-      if (view === 'todo') {refreshJobs();showTodo();}
+      if (view === 'todo') {
+        refreshJobs();
+        showTodo();
+        showSync();
+        if(localJobs.length) retryPending();
+      }
       else {
         refreshJobs();
         const valid=new Map(queue.blocks.map(b=>[b.id,b]));
@@ -628,7 +641,7 @@
   function flowEndTitle(jobs) {
     if(group.stale) return group.stale+' 块需要更新复审版本';
     const complete=!queue.blocks.length || window.ReviewLedger.flowComplete(queue.blocks,decisions,flow,jobs);
-    return group.title+(complete?'临时审阅已结束':'选择等待同步');
+    return group.title+(complete?'临时审阅已结束':'已选完');
   }
 
   async function showReview(move = false, previousId, restore = null) {
@@ -667,8 +680,11 @@
       const links = element('div',null,'topic-links');
       if (!skippedMode && deferred) links.append(link('再看跳过的 '+deferred+' 块',flowUrl(true),'button'));
       if (skippedMode || targetId) links.append(link('继续审阅',flowUrl(),'button'));
-      links.append(flow!=='main'?link('返回管理员待办','../todo/'):link('返回导航','../'));
+      if(flow!=='main') {
+        links.append(link('返回管理员待办','../todo/','button primary'),link('继续主审阅','./'));
+      } else links.append(link('返回导航','../'));
       work.append(links);
+      showSync();
     } else {
       const bar = element('div',null,'navline');
       bar.append(element('span', skippedMode ? '稍后再审' : '已选择 '+total+' / '+queue.blocks.length+' 块', 'meta'));
