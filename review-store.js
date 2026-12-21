@@ -216,8 +216,12 @@
     const links = entry.links.map(link => {
       const url = new URL(link.url);
       if (url.username || url.password) throw apiError(409);
-      if (url.origin === 'https://github.com' && url.pathname.startsWith('/HarryS561/dst-wiki/blob/main/')) {
-        url.pathname=url.pathname.replace('/blob/main/','/blob/'+commit+'/');
+      if (url.origin === 'https://github.com') {
+        if (url.pathname.startsWith('/HarryS561/dst-wiki/blob/main/')) {
+          url.pathname=url.pathname.replace('/blob/main/','/blob/'+commit+'/');
+        } else if (!/^\/HarryS561\/dst-wiki\/blob\/[0-9a-f]{40}\/maintenance\//.test(url.pathname)) {
+          throw apiError(409);
+        }
       } else if (url.origin !== 'https://dontstarve.huijiwiki.com') {
         throw apiError(409);
       }

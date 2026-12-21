@@ -734,11 +734,15 @@
       const locked=saved && (saved.state==='claimed' || (saved.version===block.version &&
           ['published','already_published','already_public','partial'].includes(saved.state)));
       const editor=itemEditor(block,locked ? saved : pending ?? saved,locked,()=>save('approve',''));
-      const spaceEdits = block.items.filter(item => item.id.startsWith('spacing-'));
+      // Stable IDs survive rewrites. Fold only actual spaces alongside substantive changes.
+      const spaceEdits = [];
       for (const item of block.items) {
-        if (!item.id.startsWith('spacing-')) work.append(showItem(item,block,editor));
+        if (item.before.replace(/ /g,'') === item.after.replace(/ /g,'')) spaceEdits.push(item);
+        else work.append(showItem(item,block,editor));
       }
-      if (spaceEdits.length) {
+      if (spaceEdits.length === block.items.length) {
+        for (const item of spaceEdits) work.append(showItem(item,block,editor));
+      } else if (spaceEdits.length) {
         const spacingSummary = element('details',null,'note');
         spacingSummary.append(element('summary','同意本块将同时修正 '+spaceEdits.length+' 处排版差异，展开查看'));
         let built = false;
