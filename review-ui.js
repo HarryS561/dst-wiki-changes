@@ -79,8 +79,8 @@
     return typeof error?.message === 'string' && error.message.trim() ? error.message : '连接暂时中断，请重试。';
   }
 
-  function activeDecision(block) {
-    const pending=localByBlock.get(block.id);
+  function activeDecision(block, jobs=localByBlock) {
+    const pending=jobs.get(block.id);
     const entry = pending?.version===block.version ? pending : decisions[block.id];
     if (window.ReviewLedger.selectedFor(block,entry)) return entry;
     return window.ReviewLedger.priorDeferral(block,entry,decisions);
@@ -894,7 +894,7 @@
           pending++;
           if(job.state==='error' || job.state==='conflict') attention=true;
         }
-        if(window.ReviewLedger.selectedFor(block,job||decisions[block.id])) selected++;
+        if(activeDecision(block,jobs)) selected++;
       }
       const total=group.blocks.length;
       if(selected===total && !pending && !group.category) continue;
