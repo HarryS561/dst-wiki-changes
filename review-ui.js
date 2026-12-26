@@ -98,6 +98,32 @@
     cursor=trail.length-1;
   }
 
+  // Categories borrow the original blocks, including the feedback and nonce of a re-review.
+  function addCategories(index) {
+    for(const {id,title,blocks} of index.categories||[]) {
+      if(!/^[a-z][a-z0-9-]{0,63}$/.test(id) || flows.groups.has(id)) throw Error('审阅分类编号无效。');
+      const members=blocks.map(key=>flows.byId.get(key)).filter(Boolean);
+      if(members.length) flows.groups.set(id,{id,title,category:true,blocks:members,ids:new Set(blocks)});
+    }
+  }
+
+  function showCategoryPicker() {
+    const crumb=document.querySelector('.crumb');
+    const categories=[...flows.groups.values()].filter(g=>g.category);
+    crumb.textContent=group.title;
+    if(!categories.length) return;
+    const picker=element('select',null,'category-picker');
+    picker.setAttribute('aria-label','按类别审阅');
+    if(!group.category && flow!=='main') picker.add(new Option(group.title,flow));
+    picker.add(new Option(flow==='main'?'按类别审阅':'主审阅流','main'));
+    for(const topic of categories) picker.add(new Option(topic.title,topic.id));
+    picker.value=flow;
+    picker.addEventListener('change',()=>{
+      location.assign(picker.value==='main'?'./':'./?flow='+encodeURIComponent(picker.value));
+    });
+    crumb.replaceChildren(picker);
+  }
+
   function flowUrl(skipped=false) {
     const q=new URLSearchParams();
     if(flow!=='main') q.set('flow',flow);
@@ -133,7 +159,8 @@
   }
 
   function showSync() {
-    const jobs=view==='todo' ? localJobs : localJobs.filter(j=>(flows?.byId.get(j.blockId)?.flow || (!flows?.byId.has(j.blockId) && j.flow) || 'main')===flow);
+    const jobs=view==='todo' ? localJobs : group?.category ? localJobs.filter(j=>group.ids.has(j.blockId)) :
+      localJobs.filter(j=>(flows?.byId.get(j.blockId)?.flow || (!flows?.byId.has(j.blockId) && j.flow) || 'main')===flow);
     const end=work.querySelector('[data-flow-end]');
     if(end && queue) end.textContent=flowEndTitle(jobs);
     syncPanel.hidden=!authenticated || !box || (!jobs.length && !recentSync);
@@ -271,6 +298,7 @@
     editingItem=null;
     clearWork();
     account.replaceChildren();
+    document.querySelector('.crumb').textContent=title;
     work.append(element('h1', title), element('p', '登录后可查看私人审阅记录。', 'muted'));
     const msg = status('');
     const b = button('登录', async () => {
@@ -346,17 +374,19 @@
         return;
       }
       if (!data || (view === 'review' && !Array.isArray(data.blocks))) throw new Error('审阅清单暂时无法读取。');
-      flows=window.ReviewLedger.reviewFlows(view==='review'?data:todoIndex);
+      const index=view==='review'?data:todoIndex;
+      flows=window.ReviewLedger.reviewFlows(index);
+      addCategories(index);
       if(view==='review') {
         if(targetId && !flows.byId.has(targetId)) targetId=data.blockAliases?.[targetId] || targetId;
         const owner=targetId && flows.byId.get(targetId);
-        if(owner && (!explicitFlow || owner.reviewFor)) {
+        if(owner && (!explicitFlow || owner.reviewFor) && !flows.groups.get(flow)?.ids?.has(targetId)) {
           flow=owner.flow||'main';
           follow(targetId);
         }
         group=flows.groups.get(flow)||{id:flow,title:'临时审阅',blocks:[],stale:0};
         queue={...data,blocks:group.blocks};
-        document.querySelector('.crumb').textContent=group.title;
+        showCategoryPicker();
         document.title=group.title+' · 饥荒维基审阅';
       } else queue=data;
       if(clock===receiptClock) decisions=saved || Object.create(null);
@@ -639,6 +669,7 @@
   }
 
   function flowEndTitle(jobs) {
+    if(group.category) return group.title+(jobs.some(j=>group.ids.has(j.blockId))?'已选完':'已审完');
     if(group.stale) return group.stale+' 块需要更新复审版本';
     const complete=!queue.blocks.length || window.ReviewLedger.flowComplete(queue.blocks,decisions,flow,jobs);
     return group.title+(complete?'临时审阅已结束':'已选完');
@@ -661,7 +692,7 @@
         const data = await window.reviewStore.loadBlock(block);
         if (stamp !== generation || serial!==renderSerial) return;
         if (!data || data.id !== block.id || data.version !== block.version || !Array.isArray(data.items)) throw new Error('这块审阅内容已有更新，请重新读取。');
-        block = {...block,...data,flow,reviewFor:block.reviewFor};
+        block = {...block,...data,flow:block.flow,reviewFor:block.reviewFor};
         current = block;
         clearWork();
       } catch (e) {
@@ -803,7 +834,7 @@
         const previous=conflicted ? seenCloudNonce : seenNonce;
         try {
           const edits=choice==='approve' && editor.changes.size ? editor.edits() : undefined;
-          box.enqueue({...block,flow},edits?'amend':choice,suggestion.trim(),previous,conflicted?related.map(j=>j.nonce):[],edits);
+          box.enqueue(block,edits?'amend':choice,suggestion.trim(),previous,conflicted?related.map(j=>j.nonce):[],edits);
         } catch(error) {
           result.textContent='本机未能保存这个选择，请保留本页后重试。';
           return;
@@ -844,6 +875,9 @@
     const section=document.getElementById('temporary-flows');
     if(!section) return;
     const list=element('ul',null,'flow-list');
+    const categories=document.getElementById('review-categories');
+    const topics=element('ul',null,'flow-list');
+    const featured=element('ul',null,'flow-list');
     const jobs=new Map();
     for(const job of localJobs) {
       const block=flows.byId.get(job.blockId), review=block?.reviewFor;
@@ -863,7 +897,7 @@
         if(window.ReviewLedger.selectedFor(block,job||decisions[block.id])) selected++;
       }
       const total=group.blocks.length;
-      if(selected===total && !pending) continue;
+      if(selected===total && !pending && !group.category) continue;
       const row=element('li');
       // Resolve the next block from current decisions when opening the flow, also
       // when the same reviewer used another device after this list was rendered.
@@ -872,7 +906,19 @@
       if(pending) progress.push(attention?'有选择需核对':pending+' 块待同步');
       if(group.stale) progress.push(group.stale+' 块待更新');
       row.append(entry,element('span',progress.join(' · '),'meta'));
-      list.append(row);
+      if(!group.category) list.append(row);
+      else if(group.id==='updates') featured.append(row);
+      else topics.append(row);
+    }
+    const expanded=categories.querySelector('details')?.open;
+    categories.replaceChildren();
+    categories.hidden=!featured.childElementCount && !topics.childElementCount;
+    if(featured.childElementCount) categories.append(featured);
+    if(topics.childElementCount) {
+      const menu=element('details');
+      menu.open=Boolean(expanded);
+      menu.append(element('summary','按类别审阅'),topics);
+      categories.append(menu);
     }
     section.replaceChildren();
     section.hidden=!list.childElementCount;
@@ -885,7 +931,10 @@
     const section=element('section');
     section.id='temporary-flows';
     section.setAttribute('aria-label','临时审阅流');
-    work.append(section);
+    const categories=element('section');
+    categories.id='review-categories';
+    categories.setAttribute('aria-label','按类别审阅');
+    work.append(categories,section);
     showTodoFlows();
     const entries=queue.questions || [];
     if (!entries.length) {

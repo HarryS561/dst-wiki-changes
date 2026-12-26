@@ -59,3 +59,5 @@
 .camp-layouts .camp-pages span { color: var(--muted); font-size: .9rem; }
 .camp-layouts .camp-pages a { display: inline-flex; align-items: center; min-height: 44px; }
 .camp-layouts .camp-pages a[aria-current] { color: var(--ink); font-weight: 650; }
+.category-picker{color:var(--green);background:transparent;border:1px solid var(--line);border-radius:6px;padding:5px 4px;min-height:34px;max-width:13em;cursor:pointer}
+#review-categories>.flow-list{margin:0}#review-categories summary{color:var(--green)}#review-categories details .flow-list{margin:0 0 8px}
