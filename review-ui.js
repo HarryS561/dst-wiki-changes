@@ -3,8 +3,9 @@
   const work = document.getElementById('work');
   const account = document.getElementById('account');
   const view = document.body.dataset.view;
-  const explicitFlow=new URLSearchParams(location.search).get('flow');
-  let flow=explicitFlow||'main';
+  const retiredTopics=new Set(['characters','creatures','combat','craft','world','sea','plants','survival','events','ruins']);
+  const dedicated=new Map([['updates','近期更新'],['solo','单机版']]);
+  let flow=new URLSearchParams(location.search).get('flow')||'main';
   let flows=null,group=null;
   const skippedMode = new URLSearchParams(location.search).get('queue') === 'skipped';
   const requested = new URLSearchParams(location.search).get('block');
@@ -98,13 +99,30 @@
     cursor=trail.length-1;
   }
 
-  // Categories borrow the original blocks, including the feedback and nonce of a re-review.
+  // Change the visible queue only. Choices still belong to the original block and review.
   function addCategories(index) {
+    const byBlock=new Map();
     for(const {id,title,blocks} of index.categories||[]) {
-      if(!/^[a-z][a-z0-9-]{0,63}$/.test(id) || flows.groups.has(id)) throw Error('审阅分类编号无效。');
+      if(retiredTopics.has(id)) continue;
+      if(!dedicated.has(id) || flows.groups.has(id)) throw Error('审阅流编号无效。');
       const members=blocks.map(key=>flows.byId.get(key)).filter(Boolean);
+      for(const block of members) byBlock.set(block.id,id);
       if(members.length) flows.groups.set(id,{id,title,category:true,blocks:members,ids:new Set(blocks)});
     }
+    if(dedicated.has(flow) && !flows.groups.has(flow)) {
+      flows.groups.set(flow,{id:flow,title:dedicated.get(flow),category:true,blocks:[],ids:new Set()});
+    }
+    const main=flows.groups.get('main');
+    main.blocks=main.blocks.filter(b=>!byBlock.has(b.id));
+    return byBlock;
+  }
+
+  function resolveFlow(byBlock) {
+    const dest=retiredTopics.has(flow)?'main':flow;
+    const block=flows.byId.get(targetId);
+    if(!block || flows.groups.get(dest)?.ids?.has(targetId)) return dest;
+    if(dest==='main' || dedicated.has(dest)) return byBlock.get(targetId)||block.flow||'main';
+    return block.reviewFor ? block.flow : dest;
   }
 
   function showCategoryPicker() {
@@ -113,9 +131,9 @@
     crumb.textContent=group.title;
     if(!categories.length) return;
     const picker=element('select',null,'category-picker');
-    picker.setAttribute('aria-label','按类别审阅');
+    picker.setAttribute('aria-label','切换审阅流');
     if(!group.category && flow!=='main') picker.add(new Option(group.title,flow));
-    picker.add(new Option(flow==='main'?'按类别审阅':'主审阅流','main'));
+    picker.add(new Option('主审阅流','main'));
     for(const topic of categories) picker.add(new Option(topic.title,topic.id));
     picker.value=flow;
     picker.addEventListener('change',()=>{
@@ -376,12 +394,13 @@
       if (!data || (view === 'review' && !Array.isArray(data.blocks))) throw new Error('审阅清单暂时无法读取。');
       const index=view==='review'?data:todoIndex;
       flows=window.ReviewLedger.reviewFlows(index);
-      addCategories(index);
+      const byBlock=addCategories(index);
       if(view==='review') {
+        const originalId=targetId;
         if(targetId && !flows.byId.has(targetId)) targetId=data.blockAliases?.[targetId] || targetId;
-        const owner=targetId && flows.byId.get(targetId);
-        if(owner && (!explicitFlow || owner.reviewFor) && !flows.groups.get(flow)?.ids?.has(targetId)) {
-          flow=owner.flow||'main';
+        const dest=resolveFlow(byBlock);
+        if(dest!==flow || targetId!==originalId) {
+          flow=dest;
           follow(targetId);
         }
         group=flows.groups.get(flow)||{id:flow,title:'临时审阅',blocks:[],stale:0};
@@ -876,7 +895,6 @@
     if(!section) return;
     const list=element('ul',null,'flow-list');
     const categories=document.getElementById('review-categories');
-    const topics=element('ul',null,'flow-list');
     const featured=element('ul',null,'flow-list');
     const jobs=new Map();
     for(const job of localJobs) {
@@ -906,20 +924,10 @@
       if(pending) progress.push(attention?'有选择需核对':pending+' 块待同步');
       if(group.stale) progress.push(group.stale+' 块待更新');
       row.append(entry,element('span',progress.join(' · '),'meta'));
-      if(!group.category) list.append(row);
-      else if(group.id==='updates') featured.append(row);
-      else topics.append(row);
+      (group.category ? featured : list).append(row);
     }
-    const expanded=categories.querySelector('details')?.open;
-    categories.replaceChildren();
-    categories.hidden=!featured.childElementCount && !topics.childElementCount;
-    if(featured.childElementCount) categories.append(featured);
-    if(topics.childElementCount) {
-      const menu=element('details');
-      menu.open=Boolean(expanded);
-      menu.append(element('summary','按类别审阅'),topics);
-      categories.append(menu);
-    }
+    categories.hidden=!featured.childElementCount;
+    categories.replaceChildren(featured);
     section.replaceChildren();
     section.hidden=!list.childElementCount;
     if(!section.hidden) section.append(element('h2','临时审阅流'),list);
@@ -933,7 +941,7 @@
     section.setAttribute('aria-label','临时审阅流');
     const categories=element('section');
     categories.id='review-categories';
-    categories.setAttribute('aria-label','按类别审阅');
+    categories.setAttribute('aria-label','审阅流');
     work.append(categories,section);
     showTodoFlows();
     const entries=queue.questions || [];
