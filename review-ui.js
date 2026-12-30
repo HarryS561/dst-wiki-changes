@@ -4,7 +4,7 @@
   const account = document.getElementById('account');
   const view = document.body.dataset.view;
   const retiredTopics=new Set(['characters','creatures','combat','craft','world','sea','plants','survival','events','ruins']);
-  const dedicated=new Map([['updates','近期更新'],['solo','单机版']]);
+  const dedicated=new Map([['updates','近期更新'],['solo','单机版'],['code','代码']]);
   let flow=new URLSearchParams(location.search).get('flow')||'main';
   let flows=null,group=null;
   const skippedMode = new URLSearchParams(location.search).get('queue') === 'skipped';
@@ -102,22 +102,27 @@
   // Change the visible queue only. Choices still belong to the original block and review.
   function addCategories(index) {
     const byBlock=new Map();
-    for(const {id,title,blocks} of index.categories||[]) {
+    for(const {id,title,blocks,codeItems} of index.categories||[]) {
       if(retiredTopics.has(id)) continue;
       if(!dedicated.has(id) || flows.groups.has(id)) throw Error('审阅流编号无效。');
       const members=blocks.map(key=>flows.byId.get(key)).filter(Boolean);
       for(const block of members) byBlock.set(block.id,id);
-      if(members.length) flows.groups.set(id,{id,title,category:true,blocks:members,ids:new Set(blocks)});
+      if(members.length) flows.groups.set(id,{id,title,category:true,blocks:members,ids:new Set(blocks),
+        codeItems:id==='code' ? new Set(codeItems) : null});
     }
     if(dedicated.has(flow) && !flows.groups.has(flow)) {
       flows.groups.set(flow,{id:flow,title:dedicated.get(flow),category:true,blocks:[],ids:new Set()});
     }
-    const main=flows.groups.get('main');
-    main.blocks=main.blocks.filter(b=>!byBlock.has(b.id));
+    // A technical block keeps its original feedback and decision identity, even in a recheck.
+    for(const entry of flows.groups.values()) {
+      if(entry.category) continue;
+      entry.blocks=entry.blocks.filter(b=>entry.id==='main' ? !byBlock.has(b.id) : byBlock.get(b.id)!=='code');
+    }
     return byBlock;
   }
 
   function resolveFlow(byBlock) {
+    if(byBlock.get(targetId)==='code') return 'code';
     const dest=retiredTopics.has(flow)?'main':flow;
     const block=flows.byId.get(targetId);
     if(!block || flows.groups.get(dest)?.ids?.has(targetId)) return dest;
@@ -176,9 +181,16 @@
     return bar;
   }
 
+  function visibleJobs() {
+    if(view==='todo') return localJobs;
+    if(group?.category) return localJobs.filter(j=>group.ids.has(j.blockId));
+    const code=flows?.groups.get('code');
+    return localJobs.filter(j=>!code?.ids.has(j.blockId) &&
+      (flows?.byId.get(j.blockId)?.flow || (!flows?.byId.has(j.blockId) && j.flow) || 'main')===flow);
+  }
+
   function showSync() {
-    const jobs=view==='todo' ? localJobs : group?.category ? localJobs.filter(j=>group.ids.has(j.blockId)) :
-      localJobs.filter(j=>(flows?.byId.get(j.blockId)?.flow || (!flows?.byId.has(j.blockId) && j.flow) || 'main')===flow);
+    const jobs=visibleJobs();
     const end=work.querySelector('[data-flow-end]');
     if(end && queue) end.textContent=flowEndTitle(jobs);
     syncPanel.hidden=!authenticated || !box || (!jobs.length && !recentSync);
@@ -721,7 +733,7 @@
     }
     if (!block) {
       const end=element('h1',targetId?'这块已移出待审清单':skippedMode?'已看完本轮跳过项':
-        flow!=='main'?flowEndTitle(localJobs):'当前审阅已完成');
+        flow!=='main'?flowEndTitle(visibleJobs()):'当前审阅已完成');
       if(flow!=='main' && !targetId && !skippedMode) end.dataset.flowEnd='';
       work.append(end);
       work.append(navButtons());
@@ -784,12 +796,14 @@
       const locked=saved && (saved.state==='claimed' || (saved.version===block.version &&
           ['published','already_published','already_public','partial'].includes(saved.state)));
       const editor=itemEditor(block,locked ? saved : pending ?? saved,locked,()=>save('approve',''));
-      // Stable IDs survive rewrites. Fold only actual spaces alongside substantive changes.
-      const spaceEdits = [];
+      // Show code first, including whitespace-only template changes. Keep the full decision intact.
+      const spaceEdits = [], prose = [];
       for (const item of block.items) {
-        if (item.before.replace(/ /g,'') === item.after.replace(/ /g,'')) spaceEdits.push(item);
-        else work.append(showItem(item,block,editor));
+        if (group.codeItems?.has(item.id)) work.append(showItem(item,block,editor));
+        else if (item.before.replace(/ /g,'') === item.after.replace(/ /g,'')) spaceEdits.push(item);
+        else prose.push(item);
       }
+      for (const item of prose) work.append(showItem(item,block,editor));
       if (spaceEdits.length === block.items.length) {
         for (const item of spaceEdits) work.append(showItem(item,block,editor));
       } else if (spaceEdits.length) {
