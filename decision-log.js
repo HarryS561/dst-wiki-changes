@@ -44,7 +44,10 @@ const ReviewLedger = (() => {
         const recovery=old.state==='needs_review' && old.choice==='approve' && e.status==='already_published' &&
           Array.isArray(e.receipt?.pages) && e.receipt.pages.length>0 && e.receipt.pages.every(p=>
             p?.status==='published' && Number.isSafeInteger(p.pageid) && p.pageid>0 &&
-            Number.isSafeInteger(p.oldid) && p.oldid>0 && Number.isSafeInteger(p.newid) && p.newid>p.oldid && Boolean(p.diff));
+            Number.isSafeInteger(p.oldid) && (p.oldid>0 ||
+              (p.oldid===0 && Number.isSafeInteger(p.source_pageid) && p.source_pageid<0 &&
+                ['create_page','create_redirect'].includes(p.action))) &&
+            Number.isSafeInteger(p.newid) && p.newid>p.oldid && Boolean(p.diff));
         if(old.state!=='claimed' && !recovery)continue;
         result[e.blockId]={...old,state:e.status,receipt:e.receipt,ledgerNonce:e.nonce};
       }
